@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>بطولات ببجي - ليبيا</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 680px; margin: 20px auto; padding: 16px; background: #f6f7f9; }
+    .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+    input, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #d0d5dd; font-size: 15px; margin: 4px 0; }
+    button { background: #16a34a; color: #fff; border: none; cursor: pointer; }
+    button.secondary { background: #334155; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>تسجيل / دخول اللاعب</h2>
+    <input id="name" placeholder="الاسم" />
+    <input id="phone" placeholder="رقم ليبيانا (092...)" />
+    <input id="pubgId" placeholder="PUBG ID" />
+    <button onclick="saveUser()">حفظ الحساب</button>
+    <p id="userStatus"></p>
+  </div>
+
+  <div class="card">
+    <h3>المحفظة وشحن ليبيانا</h3>
+    <p>الرصيد الحالي: <strong id="balance">0</strong> د.ل</p>
+    <input id="amount" type="number" min="1" max="50" value="3" />
+    <button onclick="startDeposit()">تحويل وشحن</button>
+    <button class="secondary" onclick="copyCode()">نسخ كود التحويل</button>
+    <p id="codeBox"></p>
+    <p id="depositStatus"></p>
+  </div>
+
+  <div class="card">
+    <h3>الرومات المتاحة</h3>
+    <div id="rooms">جاري التحميل...</div>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+    const SUPABASE_URL = 'https://ntmjmlwkgefmlilvwxeg.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_aB2WzJdb6gUJ4XrGLH0ojw_AkQ1Wg95';
+    const TARGET_PHONE = '0928631093';
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+    let currentUser = null;
+
+    function buildCode() {
+      const dinars = Math.max(1, Math.min(50, Number(document.getElementById('amount').value || 1)));
+      return `*122*${TARGET_PHONE}*${dinars * 1000}#`;
+    }
+
+    window.copyCode = async function () {
+      const code = buildCode();
+      document.getElementById('codeBox').textContent = 'الكود: ' + code;
+      try { await navigator.clipboard.writeText(code); } catch {}
+    };
+
+    window.saveUser = async function () {
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const pubg_id = document.getElementById('pubgId').value.trim();
+      if (!name || !phone || !pubg_id) return;
+
+      const { data, error } = await supabase
+        .from('users')
+        .upsert({ name, phone, pubg_id }, { onConflict: 'phone' })
+        .select()
+        .single();
+
+      if (error) {
+        document.getElementById('userStatus').textContent = 'خطأ: ' + error.message;
+        return;
+      }
+      currentUser = data;
+      document.getElementById('balance').textContent = data.balance ?? 0;
+      document.getElementById('userStatus').textContent = `مرحباً ${data.name}`;
+    };
+
+    window.startDeposit = async function () {
+      if (!currentUser) {
+        alert('احفظ حسابك أولاً');
+        return;
+      }
+      const dinars = Math.max(1, Math.min(50, Number(document.getElementById('amount').value || 1)));
+      const code = buildCode();
+      document.getElementById('codeBox').textContent = 'الكود: ' + code;
+      try { await navigator.clipboard.writeText(code); } catch {}
+      window.location.href = 'tel:' + encodeURIComponent(code);
+
+      const { error } = await supabase.from('deposit_requests').insert({
+        user_id: currentUser.id,
+        amount_lyd: dinars,
+        status: 'pending'
+      });
+
+      document.getElementById('depositStatus').textContent = error
+        ? 'خطأ في تسجيل الطلب: ' + error.message
+        : 'تم إنشاء طلب شحن معلّق، أكّد التحويل من هاتفك.';
+    };
+
+    async function loadRooms() {
+      const { data, error } = await supabase.from('tournaments').select('*').eq('status', 'open');
+      const el = document.getElementById('rooms');
+      if (error) { el.textContent = 'تعذر تحميل الرومات'; return; }
+      if (!data?.length) { el.textContent = 'لا توجد رومات مفتوحة حالياً'; return; }
+      el.innerHTML = data.map(r =>
+        `<div class="row"><strong>${r.title}</strong> | رسوم: ${r.entry_fee} د.ل | جائزة: ${r.prize_pool}</div>`
+      ).join('');
+    }
+
+    loadRooms();
+  </script>
+</body>
+</html>
