@@ -53,6 +53,24 @@
       return `*122*${TARGET_PHONE}*${dinars * 1000}#`;
     }
 
+    async function refreshBalance(userId) {
+      const balanceEl = document.getElementById('balance');
+      if (!userId || !balanceEl) return;
+
+      const { data, error } = await supabase
+        .from('wallet_ledger')
+        .select('amount')
+        .eq('user_id', userId);
+
+      if (error) {
+        console.error('فشل جلب الرصيد:', error.message);
+        return;
+      }
+
+      const total = (data || []).reduce((sum, row) => sum + Number(row.amount || 0), 0);
+      balanceEl.textContent = total;
+    }
+
     window.copyCode = async function () {
       const code = buildCode();
       document.getElementById('codeBox').textContent = 'الكود: ' + code;
@@ -76,8 +94,8 @@
         return;
       }
       currentUser = data;
-      document.getElementById('balance').textContent = data.balance ?? 0;
       document.getElementById('userStatus').textContent = `مرحباً ${data.name}`;
+      await refreshBalance(currentUser.id);
     };
 
     window.startDeposit = async function () {
@@ -100,6 +118,7 @@
       document.getElementById('depositStatus').textContent = error
         ? 'خطأ في تسجيل الطلب: ' + error.message
         : 'تم إنشاء طلب شحن معلّق، أكّد التحويل من هاتفك.';
+      await refreshBalance(currentUser.id);
     };
 
     async function loadRooms() {
