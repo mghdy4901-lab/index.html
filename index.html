@@ -59,6 +59,7 @@
     .btn-primary:hover { background: var(--accent-hover); }
     .btn-secondary { background: #1f2937; color: var(--text-main); border: 1px solid var(--border); }
     .btn-success { background: rgba(16,185,129,.16); color: var(--success); border: 1px solid rgba(16,185,129,.4); cursor: default; }
+    .btn-sm { width: auto; padding: 6px 12px; font-size: 12px; }
 
     .status-msg { margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 13px; text-align: center; display: none; }
     .status-msg.error { display: block; background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.35); color: #fca5a5; }
@@ -105,6 +106,10 @@
     .badge-open { background: rgba(16,185,129,.15); color: var(--success); }
     .badge-pending { background: rgba(245,158,11,.15); color: var(--warning); }
     .badge-rejected { background: rgba(239,68,68,.15); color: var(--danger); }
+
+    .sub-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .sub-tab { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-muted); font-weight: 700; font-size: 13px; cursor: pointer; }
+    .sub-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
     .room-creds { margin-top: 10px; padding: 10px 12px; background: var(--bg-main); border: 1px dashed var(--success); border-radius: 10px; font-size: 13px; color: #a7f3d0; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; }
@@ -179,10 +184,12 @@
         <div class="sidebar-brand">PUBG <span>LY</span></div>
         <div class="nav-item active" onclick="showPage('home', this)">🏠 الرئيسية</div>
         <div class="nav-item" onclick="showPage('tournaments', this)">🏆 البطولات</div>
+        <div class="nav-item" onclick="showPage('leaderboard', this)">📊 الترتيب والنتائج</div>
         <div class="nav-item" onclick="showPage('teams', this)">👥 الفرق</div>
         <div class="nav-item" onclick="showPage('wallet', this)">💳 محفظتي</div>
         <div class="nav-item" onclick="showPage('ledger', this)">🧾 سجل الخصومات</div>
-        <div class="nav-item" onclick="showPage('admin', this)">🛡️ لوحة الأدمن</div>
+        <div class="nav-item" onclick="showPage('support', this)">🎧 الدعم الفني</div>
+        <div class="nav-item" id="navAdmin" style="display:none;" onclick="showPage('admin', this)">🛡️ لوحة الأدمن</div>
         <div class="nav-item" style="margin-top:auto; color:#fca5a5;" onclick="handleLogout()">🚪 تسجيل الخروج</div>
       </aside>
 
@@ -200,19 +207,19 @@
             <span style="font-size:13px; color:var(--text-muted);">الرصيد الحالي:</span>
             <strong id="headerBalance">0</strong>
             <span style="font-size:13px; color:var(--text-muted);">د.ل</span>
-            <button class="btn btn-primary" style="width:auto; padding:6px 12px; font-size:12px;" onclick="showPage('wallet')">+ شحن</button>
+            <button class="btn btn-primary btn-sm" onclick="showPage('wallet')">+ شحن</button>
           </div>
         </header>
 
         <section id="page-home" class="page-section active">
           <div class="hero-banner">
             <h2>أهلاً بك في ساحة البطولات الليبية 🔥</h2>
-            <p>شارك في البطولات، أنشئ فريقك، راجع سجل الخصومات، وتابع رصيدك وبيانات الروم بوضوح.</p>
+            <p>شارك في البطولات، أنشئ فريقك، راجع سجل الخصومات، وتابع ترتيبك وبيانات الروم بوضوح.</p>
             <div class="quick-actions">
               <button class="btn btn-primary" onclick="showPage('tournaments')">🏆 البطولات والانضمام</button>
+              <button class="btn btn-secondary" onclick="showPage('leaderboard')">📊 الترتيب والنتائج</button>
               <button class="btn btn-secondary" onclick="showPage('wallet')">💳 شحن المحفظة</button>
               <button class="btn btn-secondary" onclick="showPage('ledger')">🧾 سجل الخصومات</button>
-              <button class="btn btn-secondary" onclick="showPage('teams')">👥 إنشاء فريق</button>
             </div>
           </div>
         </section>
@@ -234,17 +241,29 @@
           </div>
         </section>
 
+        <section id="page-leaderboard" class="page-section">
+          <h2 style="margin-bottom:12px;">📊 لوحة الترتيب والنتائج</h2>
+          <div class="sub-tabs">
+            <div class="sub-tab active" onclick="switchLbTab('squad', this)">ترتيب الفرق</div>
+            <div class="sub-tab" onclick="switchLbTab('solo', this)">ترتيب السولو</div>
+            <div class="sub-tab" onclick="switchLbTab('kills', this)">أكثر القتلى (MVP)</div>
+            <div class="sub-tab" onclick="switchLbTab('mine', this)">ترتيبي الخاص</div>
+          </div>
+          <div class="card">
+            <table>
+              <thead>
+                <tr><th>#</th><th>الاسم / الفريق</th><th>المركز</th><th>القتلات</th><th>النقاط</th><th>الجائزة</th></tr>
+              </thead>
+              <tbody id="leaderboardBody"><tr><td colspan="6" style="color:var(--text-muted);">جاري التحميل...</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
         <section id="page-teams" class="page-section">
           <h2 style="margin-bottom:14px;">👥 إنشاء وإدارة الفرق (السكواد)</h2>
           <div class="card" style="margin-bottom:16px;">
-            <div class="form-group">
-              <label>اسم الفريق</label>
-              <input id="teamName" placeholder="مثال: Tripoli Hawks" />
-            </div>
-            <div class="form-group">
-              <label>أسماء أو ID الأعضاء (اختياري)</label>
-              <input id="teamMembers" placeholder="لاعب 1، لاعب 2، لاعب 3" />
-            </div>
+            <div class="form-group"><label>اسم الفريق</label><input id="teamName" placeholder="مثال: Tripoli Hawks" /></div>
+            <div class="form-group"><label>أسماء أو ID الأعضاء (اختياري)</label><input id="teamMembers" placeholder="لاعب 1، لاعب 2، لاعب 3" /></div>
             <button class="btn btn-primary" style="width:auto;" onclick="createTeam()">حفظ الفريق</button>
             <div id="teamStatus" class="status-msg"></div>
           </div>
@@ -290,9 +309,23 @@
           </div>
         </section>
 
+        <section id="page-support" class="page-section">
+          <h2 style="margin-bottom:14px;">🎧 الدعم الفني</h2>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="form-group"><label>الموضوع</label><input id="ticketSubject" placeholder="مثال: تأخر اعتماد شحن ليبيانا" /></div>
+            <div class="form-group"><label>تفاصيل المشكلة</label><textarea id="ticketMessage" rows="3" placeholder="اكتب التفاصيل هنا..."></textarea></div>
+            <button class="btn btn-primary" style="width:auto;" onclick="submitTicket()">إرسال التذكرة</button>
+            <div id="ticketStatus" class="status-msg"></div>
+          </div>
+          <div class="card">
+            <h3>تذاكري السابقة</h3>
+            <div id="ticketsList" style="margin-top:10px;"></div>
+          </div>
+        </section>
+
         <section id="page-admin" class="page-section">
           <h2 style="margin-bottom:14px;">🛡️ لوحة تحكم الأدمن</h2>
-          <div class="grid-cards">
+          <div class="grid-cards" style="margin-bottom:18px;">
             <div class="card">
               <h3>إضافة بطولة جديدة</h3>
               <div class="form-group" style="margin-top:10px;"><label>عنوان البطولة</label><input id="admTitle" placeholder="بطولة سكواد الجمعة" /></div>
@@ -312,6 +345,14 @@
               <button class="btn btn-secondary" onclick="adminUpdateRoom()">تحديث الروم</button>
             </div>
           </div>
+
+          <div class="card">
+            <h3>طلبات الشحن المعلّقة</h3>
+            <table>
+              <thead><tr><th>المستخدم</th><th>المبلغ</th><th>الحالة</th><th>إجراء</th></tr></thead>
+              <tbody id="adminDepositsBody"><tr><td colspan="4" style="color:var(--text-muted);">جاري التحميل...</td></tr></tbody>
+            </table>
+          </div>
         </section>
       </main>
     </div>
@@ -327,6 +368,7 @@
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
     let currentUser = null;
     let currentAuthEmail = '';
+    let currentLbMode = 'squad';
 
     function toEmail(input) {
       const v = input.trim();
@@ -350,6 +392,7 @@
     };
 
     window.showPage = function (pageId, navEl) {
+      if (pageId === 'admin' && currentUser?.role !== 'admin') return;
       document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
       document.getElementById(`page-${pageId}`).classList.add('active');
       if (navEl) {
@@ -358,8 +401,11 @@
       }
       if (pageId === 'wallet') { refreshBalance(); loadDepositHistory(); }
       if (pageId === 'tournaments') { loadRooms(); loadComments(); }
+      if (pageId === 'leaderboard') { loadLeaderboard(); }
       if (pageId === 'teams') { loadTeams(); }
       if (pageId === 'ledger') { loadLedger(); }
+      if (pageId === 'support') { loadTickets(); }
+      if (pageId === 'admin') { loadAdminDeposits(); }
     };
 
     window.handleSignup = async function () {
@@ -394,12 +440,13 @@
 
       const { data: userRow } = await supabase.from('users').select('*').eq('auth_id', authData.user.id).limit(1).single();
       currentAuthEmail = email;
-      enterApp(userRow || { username: raw, pubg_id: '-' });
+      enterApp(userRow || { username: raw, pubg_id: '-', role: 'player' });
     };
 
     window.handleLogout = async function () {
       await supabase.auth.signOut();
       currentUser = null;
+      document.getElementById('navAdmin').style.display = 'none';
       document.getElementById('appScreen').style.display = 'none';
       document.getElementById('authScreen').style.display = 'flex';
     };
@@ -408,10 +455,12 @@
       currentUser = user;
       document.getElementById('authScreen').style.display = 'none';
       document.getElementById('appScreen').style.display = 'block';
+      document.getElementById('navAdmin').style.display = user.role === 'admin' ? 'flex' : 'none';
+
       const name = user.username || user.name || 'لاعب';
       document.getElementById('headerUsername').textContent = name;
       document.getElementById('userAvatar').textContent = name[0].toUpperCase();
-      document.getElementById('headerMeta').textContent = `ID: ${user.pubg_id || '-'} | البريد: ${currentAuthEmail || '-'}`;
+      document.getElementById('headerMeta').textContent = `ID: ${user.pubg_id || '-'} | الدور: ${user.role === 'admin' ? 'أدمن' : 'لاعب'}`;
       refreshBalance();
       loadRooms();
       loadComments();
@@ -508,13 +557,45 @@
       await refreshBalance(); await loadRooms(); await loadLedger();
     };
 
+    window.switchLbTab = function (mode, el) {
+      currentLbMode = mode;
+      document.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+      if (el) el.classList.add('active');
+      loadLeaderboard();
+    };
+
+    async function loadLeaderboard() {
+      const tbody = document.getElementById('leaderboardBody');
+      let q = supabase.from('tournament_results').select('*');
+      if (currentLbMode === 'squad') q = q.eq('mode', 'squad').order('rank', { ascending: true });
+      else if (currentLbMode === 'solo') q = q.eq('mode', 'solo').order('rank', { ascending: true });
+      else if (currentLbMode === 'kills') q = q.order('kills', { ascending: false });
+      else if (currentLbMode === 'mine' && currentUser?.id) q = q.eq('user_id', currentUser.id).order('created_at', { ascending: false });
+
+      const { data, error } = await q.limit(30);
+      if (error || !data?.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--text-muted);">لا توجد نتائج منشورة بعد</td></tr>';
+        return;
+      }
+      tbody.innerHTML = data.map((row, idx) => `
+        <tr>
+          <td><strong>${idx + 1}</strong></td>
+          <td>${row.participant_name || '-'}</td>
+          <td>#${row.rank ?? '-'}</td>
+          <td>${row.kills ?? 0}</td>
+          <td>${row.points ?? 0}</td>
+          <td style="color:var(--success); font-weight:700;">${row.prize_lyd ?? 0} د.ل</td>
+        </tr>
+      `).join('');
+    }
+
     window.createTeam = async function () {
       if (!currentUser?.id) return;
       const name = document.getElementById('teamName').value.trim();
       const members = document.getElementById('teamMembers').value.trim();
       if (!name) return showMsg('teamStatus', 'اكتب اسم الفريق');
       const { error } = await supabase.from('teams').insert({ captain_id: currentUser.id, name, members });
-      if (error) showMsg('teamStatus', 'فعل جدول teams في SQL أولاً: ' + error.message);
+      if (error) showMsg('teamStatus', 'خطأ: ' + error.message);
       else { showMsg('teamStatus', 'تم حفظ الفريق', 'success'); document.getElementById('teamName').value = ''; loadTeams(); }
     };
 
@@ -541,6 +622,29 @@
       el.innerHTML = data.map(c => `<div class="comment-item"><div class="comment-meta">${c.author_name || 'لاعب'} • ${new Date(c.created_at).toLocaleDateString('ar-LY')}</div><div>${c.body}</div></div>`).join('');
     }
 
+    window.submitTicket = async function () {
+      if (!currentUser?.id) return;
+      const subject = document.getElementById('ticketSubject').value.trim();
+      const message = document.getElementById('ticketMessage').value.trim();
+      if (!subject || !message) return showMsg('ticketStatus', 'يرجى تعبئة الموضوع والتفاصيل');
+      const { error } = await supabase.from('support_tickets').insert({ user_id: currentUser.id, subject, message });
+      if (error) showMsg('ticketStatus', 'خطأ: ' + error.message);
+      else {
+        showMsg('ticketStatus', 'تم إرسال التذكرة بنجاح', 'success');
+        document.getElementById('ticketSubject').value = '';
+        document.getElementById('ticketMessage').value = '';
+        loadTickets();
+      }
+    };
+
+    async function loadTickets() {
+      if (!currentUser?.id) return;
+      const { data } = await supabase.from('support_tickets').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
+      const el = document.getElementById('ticketsList');
+      if (!data?.length) { el.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">لا توجد تذاكر سابقة.</p>'; return; }
+      el.innerHTML = data.map(t => `<div class="comment-item"><div class="comment-meta">${t.subject} • <span class="badge badge-pending">${t.status}</span></div><div>${t.message}</div></div>`).join('');
+    }
+
     window.adminCreateTournament = async function () {
       const title = document.getElementById('admTitle').value.trim();
       const entry_fee = Number(document.getElementById('admFee').value || 0);
@@ -561,6 +665,31 @@
       const { error } = await supabase.from('tournaments').update({ room_id, room_password }).eq('id', id);
       if (error) showMsg('adminStatus', 'خطأ: ' + error.message);
       else { showMsg('adminStatus', 'تم تحديث بيانات الروم', 'success'); loadRooms(); }
+    };
+
+    async function loadAdminDeposits() {
+      const tbody = document.getElementById('adminDepositsBody');
+      const { data, error } = await supabase.from('deposit_requests').select('*').eq('status', 'pending').order('created_at', { ascending: false });
+      if (error || !data?.length) { tbody.innerHTML = '<tr><td colspan="4" style="color:var(--text-muted);">لا توجد طلبات معلّقة</td></tr>'; return; }
+      tbody.innerHTML = data.map(r => `
+        <tr>
+          <td>${r.user_id.slice(0, 8)}...</td>
+          <td><strong>${r.amount_lyd} د.ل</strong></td>
+          <td><span class="badge badge-pending">معلق</span></td>
+          <td style="display:flex; gap:6px;">
+            <button class="btn btn-primary btn-sm" onclick="decideDeposit('${r.id}', 'approved')">اعتماد</button>
+            <button class="btn btn-secondary btn-sm" onclick="decideDeposit('${r.id}', 'rejected')">رفض</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    window.decideDeposit = async function (id, status) {
+      const { error } = await supabase.from('deposit_requests').update({ status }).eq('id', id);
+      if (error) return showMsg('adminStatus', 'خطأ: ' + error.message);
+      showMsg('adminStatus', status === 'approved' ? 'تم اعتماد الطلب' : 'تم رفض الطلب', 'success');
+      loadAdminDeposits();
+      refreshBalance();
     };
   </script>
 </body>
