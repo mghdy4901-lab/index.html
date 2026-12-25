@@ -1,41 +1,611 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
+-bg-main: #090b10;
+      --bg-card: #121620;
+      --bg-card-hover: #181d2b;
+      --border: #22293a;
+      --accent: #f<!doctype html>
+<html lang="ar" dient-hover: #ff7043;
+      --accent-glow: rgba(255, 87, 34, 0.25);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: r="rtl">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>بطولات ببجي - ليبيا</title>
+  <title>PUBG LY | منصة بطولات ببجي - ليبيا</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 680px; margin: 20px auto; padding: 16px; background: #f6f7f9; }
-    .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
-    input, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #d0d5dd; font-size: 15px; margin: 4px 0; }
-    button { background: #16a34a; color: #fff; border: none; cursor: pointer; }
-    button.secondary { background: #334155; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    :root {f5722;
+      --acc#ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', system-ui, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ==================== شاشة تسجيل الدخول / إنشاء الحساب ==================== */
+    #authScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at top right, rgba(255, 87, 34, 0.14), transparent 40%),
+        radial-gradient(circle at bottom left, rgba(124, 58, 237, 0.12), transparent 40%),
+        var(--bg-main);
+    }
+
+    .auth-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .brand-logo {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .brand-logo h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .brand-logo h1 span {
+      color: var(--accent);
+    }
+
+    .brand-logo p {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-main);
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 22px;
+      border: 1px solid var(--border);
+    }
+
+    .auth-tab {
+      padding: 10px;
+      text-align: center;
+      border-radius: 9px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-muted);
+      transition: 0.2s;
+    }
+
+    .auth-tab.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 10px;
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 16px var(--accent-glow);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #1f2937;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #283548;
+    }
+
+    .status-msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      text-align: center;
+      display: none;
+    }
+
+    .status-msg.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .status-msg.success {
+      display: block;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+
+    /* ==================== الهيكل الداخلي للمنصة ==================== */
+    #appScreen {
+      display: none;
+      min-height: 100vh;
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 240px;
+      background: var(--bg-card);
+      border-left: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+    }
+
+    .sidebar-brand {
+      font-size: 22px;
+      font-weight: 800;
+      padding: 6px 12px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .sidebar-brand span {
+      color: var(--accent);
+    }
+
+    .nav-item {
+      padding: 12px 14px;
+      border-radius: 10px;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+      transition: 0.2s;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-card-hover);
+      color: var(--text-main);
+    }
+
+    .nav-item.active {
+      background: rgba(255, 87, 34, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(255, 87, 34, 0.3);
+    }
+
+    .main-content {
+      flex: 1;
+      margin-right: 240px;
+      padding: 20px 28px;
+      max-width: 1200px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 20px;
+      margin-bottom: 24px;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .balance-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 12px;
+    }
+
+    .balance-pill strong {
+      color: var(--success);
+      font-size: 18px;
+    }
+
+    .page-section {
+      display: none;
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    .hero-banner {
+      background:
+        linear-gradient(90deg, rgba(9, 11, 16, 0.92), rgba(255, 87, 34, 0.2)),
+        var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+
+    .hero-banner h2 {
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .hero-banner p {
+      color: var(--text-muted);
+      font-size: 15px;
+      max-width: 600px;
+    }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .card h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge-open { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+    .badge-pending { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+    .badge-rejected { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+
+    th, td {
+      padding: 12px 10px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .wallet-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .wallet-actions .btn {
+      width: auto;
+      min-width: 160px;
+    }
+
+    @media (max-width: 820px) {
+      .sidebar {
+        position: static;
+        width: 100%;
+        border-left: none;
+        border-bottom: 1px solid var(--border);
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 10px;
+      }
+      .sidebar-brand {
+        display: none;
+      }
+      .layout {
+        flex-direction: column;
+      }
+      .main-content {
+        margin-right: 0;
+        padding: 16px;
+      }
+      .nav-item {
+        white-space: nowrap;
+        margin-bottom: 0;
+        margin-left: 6px;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h2>تسجيل / دخول اللاعب</h2>
-    <input id="name" placeholder="الاسم" />
-    <input id="phone" placeholder="رقم ليبيانا (092...)" />
-    <input id="pubgId" placeholder="PUBG ID" />
-    <button onclick="saveUser()">حفظ الحساب</button>
-    <p id="userStatus"></p>
+
+  <!-- ==================== 1. شاشة تسجيل الدخول / إنشاء الحساب ==================== -->
+  <div id="authScreen">
+    <div class="auth-box">
+      <div class="brand-logo">
+        <h1>PUBG <span>LY</span></h1>
+        <p>منصة بطولات ببجي موبايل الليبية</p>
+      </div>
+
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">تسجيل الدخول</div>
+        <div class="auth-tab" id="tabSignup" onclick="switchAuthTab('signup')">إنشاء حساب</div>
+      </div>
+
+      <!-- نموذج تسجيل الدخول (حقلين فقط) -->
+      <div id="loginForm">
+        <div class="form-group">
+          <label>اسم المستخدم</label>
+          <input id="loginUsername" placeholder="أدخل اسم المستخدم" />
+        </div>
+        <div class="form-group">
+          <label>كلمة المرور</label>
+          <input id="loginPassword" type="password" placeholder="••••••••" />
+        </div>
+        <button class="btn btn-primary" onclick="handleLogin()">دخول إلى المنصة</button>
+      </div>
+
+      <!-- نموذج إنشاء حساب (4 حقول فقط) -->
+      <div id="signupForm" style="display:none;">
+        <div class="form-group">
+          <label>اسم المستخدم</label>
+          <input id="signupUsername" placeholder="مثال: ahmed_ly" />
+        </div>
+        <div class="form-group">
+          <label>معرف اللاعب (PUBG ID)</label>
+          <input id="signupPubgId" placeholder="مثال: 5123456789" />
+        </div>
+        <div class="form-group">
+          <label>رقم الهاتف (ليبيانا)</label>
+          <input id="signupPhone" placeholder="092XXXXXXX" />
+        </div>
+        <div class="form-group">
+          <label>كلمة المرور</label>
+          <input id="signupPassword" type="password" placeholder="6 أحرف أو أكثر" />
+        </div>
+        <button class="btn btn-primary" onclick="handleSignup()">إنشاء الحساب</button>
+      </div>
+
+      <div id="authStatus" class="status-msg"></div>
+    </div>
   </div>
 
-  <div class="card">
-    <h3>المحفظة وشحن ليبيانا</h3>
-    <p>الرصيد الحالي: <strong id="balance">0</strong> د.ل</p>
-    <input id="amount" type="number" min="1" max="50" value="3" />
-    <button onclick="startDeposit()">تحويل وشحن</button>
-    <button class="secondary" onclick="copyCode()">نسخ كود التحويل</button>
-    <p id="codeBox"></p>
-    <p id="depositStatus"></p>
-  </div>
+  <!-- ==================== 2. داخل المنصة (يظهر بعد تسجيل الدخول فقط) ==================== -->
+  <div id="appScreen">
+    <div class="layout">
+      <!-- القائمة الجانبية -->
+      <aside class="sidebar">
+        <div class="sidebar-brand">PUBG <span>LY</span></div>
+        <div class="nav-item active" onclick="showPage('home', this)">🏠 الرئيسية</div>
+        <div class="nav-item" onclick="showPage('tournaments', this)">🏆 البطولات</div>
+        <div class="nav-item" onclick="showPage('wallet', this)">💳 محفظتي</div>
+        <div class="nav-item" onclick="showPage('leaderboard', this)">📊 الترتيب</div>
+        <div class="nav-item" style="margin-top:auto; color:#fca5a5;" onclick="handleLogout()">🚪 تسجيل الخروج</div>
+      </aside>
 
-  <div class="card">
-    <h3>الرومات المتاحة</h3>
-    <div id="rooms">جاري التحميل...</div>
+      <!-- المحتوى الرئيسي -->
+      <main class="main-content">
+        <!-- الشريط العلوي -->
+        <header class="topbar">
+          <div class="user-chip">
+            <div class="avatar" id="userAvatar">P</div>
+            <div>
+              <div style="font-weight:800; font-size:15px;" id="headerUsername">اللاعب</div>
+              <div style="font-size:12px; color:var(--text-muted);" id="headerPubgId">ID: -</div>
+            </div>
+          </div>
+
+          <div class="balance-pill">
+            <span style="font-size:13px; color:var(--text-muted);">الرصيد الحالي:</span>
+            <strong id="headerBalance">0</strong>
+            <span style="font-size:13px; color:var(--text-muted);">د.ل</span>
+            <button class="btn btn-primary" style="width:auto; padding:6px 12px; font-size:12px;" onclick="showPage('wallet')">+ شحن</button>
+          </div>
+        </header>
+
+        <!-- الصفحة الرئيسية -->
+        <section id="page-home" class="page-section active">
+          <div class="hero-banner">
+            <h2>أهلاً بك في ساحة البطولات الليبية 🔥</h2>
+            <p>شارك في بطولات السكواد والفردي، وتابع رصيدك ونتائجك ومعلومات الرومات الحصرية من مكان واحد.</p>
+          </div>
+          <div class="grid-cards">
+            <div class="card">
+              <h3>البطولات المفتوحة</h3>
+              <p style="color:var(--text-muted); font-size:14px;">تصفح الرومات المتاحة وسجّل مقعدك قبل إغلاق العدد.</p>
+              <button class="btn btn-secondary" style="margin-top:14px;" onclick="showPage('tournaments')">عرض البطولات</button>
+            </div>
+            <div class="card">
+              <h3>محفظتي وشحن ليبيانا</h3>
+              <p style="color:var(--text-muted); font-size:14px;">اشحن رصيدك عبر ليبيانا USSD وتابع حالة طلباتك مباشرة.</p>
+              <button class="btn btn-secondary" style="margin-top:14px;" onclick="showPage('wallet')">فتح المحفظة</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- صفحة البطولات -->
+        <section id="page-tournaments" class="page-section">
+          <h2 style="margin-bottom:16px;">🏆 البطولات والرومات المتاحة</h2>
+          <div id="roomsGrid" class="grid-cards">
+            <div class="card">جاري تحميل البطولات...</div>
+          </div>
+        </section>
+
+        <!-- صفحة المحفظة الداخلية -->
+        <section id="page-wallet" class="page-section">
+          <h2 style="margin-bottom:16px;">💳 محفظتي وشحن رصيد ليبيانا</h2>
+          <div class="card" style="margin-bottom:20px;">
+            <p style="color:var(--text-muted); font-size:14px;">الرصيد المتاح حالياً</p>
+            <div style="font-size:32px; font-weight:800; color:var(--success); margin:6px 0 18px;">
+              <span id="walletBalance">0</span> د.ل
+            </div>
+
+            <div class="form-group" style="max-width:260px;">
+              <label>مبلغ الشحن (بالدينار الليبي)</label>
+              <input id="amount" type="number" min="1" max="50" value="3" />
+            </div>
+
+            <div class="wallet-actions">
+              <button class="btn btn-primary" onclick="startDeposit()">تحويل وشحن (ليبيانا)</button>
+              <button class="btn btn-secondary" onclick="copyCode()">نسخ كود التحويل</button>
+              <button class="btn btn-secondary" onclick="refreshBalance()">تحديث الرصيد</button>
+            </div>
+
+            <p id="codeBox" style="margin-top:12px; color:#93c5fd; font-weight:700;"></p>
+            <div id="depositStatus" class="status-msg"></div>
+          </div>
+
+          <div class="card">
+            <h3>سجل طلبات الشحن</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>المبلغ</th>
+                  <th>الحالة</th>
+                  <th>التاريخ</th>
+                </tr>
+              </thead>
+              <tbody id="depositHistory">
+                <tr><td colspan="3" style="color:var(--text-muted);">لا توجد طلبات حتى الآن</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- صفحة الترتيب -->
+        <section id="page-leaderboard" class="page-section">
+          <h2 style="margin-bottom:16px;">📊 لوحة الترتيب (Leaderboard)</h2>
+          <div class="card">
+            <table>
+              <thead>
+                <tr>
+                  <th>المركز</th>
+                  <th>اللاعب / الفريق</th>
+                  <th>القتلات</th>
+                  <th>النقاط</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td colspan="4" style="color:var(--text-muted); text-align:center;">سيتم تحديث الترتيب فور اعتماد نتائج أول بطولة.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
   </div>
 
   <script type="module">
@@ -48,90 +618,197 @@
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
     let currentUser = null;
 
+    function usernameToEmail(username) {
+      return `${username.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '')}@pubgly.local`;
+    }
+
+    function showMsg(elId, text, type = 'error') {
+      const el = document.getElementById(elId);
+      el.textContent = text;
+      el.className = `status-msg ${type}`;
+    }
+
+    window.switchAuthTab = function (tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('tabLogin').classList.toggle('active', isLogin);
+      document.getElementById('tabSignup').classList.toggle('active', !isLogin);
+      document.getElementById('loginForm').style.display = isLogin ? 'block' : 'none';
+      document.getElementById('signupForm').style.display = isLogin ? 'none' : 'block';
+      document.getElementById('authStatus').className = 'status-msg';
+    };
+
+    window.showPage = function (pageId, navEl) {
+      document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+      document.getElementById(`page-${pageId}`).classList.add('active');
+      if (navEl) {
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        navEl.classList.add('active');
+      }
+      if (pageId === 'wallet') {
+        refreshBalance();
+        loadDepositHistory();
+      }
+    };
+
+    window.handleSignup = async function () {
+      const username = document.getElementById('signupUsername').value.trim();
+      const pubg_id = document.getElementById('signupPubgId').value.trim();
+      const phone = document.getElementById('signupPhone').value.trim();
+      const password = document.getElementById('signupPassword').value;
+
+      if (!username || !pubg_id || !phone || !password) {
+        return showMsg('authStatus', 'يرجى تعبئة جميع الحقول الأربعة');
+      }
+
+      const email = usernameToEmail(username);
+      const { data: authData, error: authErr } = await supabase.auth.signUp({ email, password });
+
+      if (authErr) return showMsg('authStatus', 'خطأ في إنشاء الحساب: ' + authErr.message);
+
+      const { data: userRow, error: dbErr } = await supabase
+        .from('users')
+        .upsert({
+          auth_id: authData.user?.id,
+          username,
+          name: username,
+          pubg_id,
+          phone
+        }, { onConflict: 'phone' })
+        .select()
+        .single();
+
+      if (dbErr) return showMsg('authStatus', 'تم إنشاء الدخول لكن تعذر حفظ الملف: ' + dbErr.message);
+
+      enterApp(userRow);
+    };
+
+    window.handleLogin = async function () {
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      if (!username || !password) {
+        return showMsg('authStatus', 'أدخل اسم المستخدم وكلمة المرور');
+      }
+
+      const email = usernameToEmail(username);
+      const { data: authData, error: authErr } = await supabase.auth.signInWithPassword({ email, password });
+      if (authErr) return showMsg('authStatus', 'اسم المستخدم أو كلمة المرور غير صحيحة');
+
+      const { data: userRow } = await supabase
+        .from('users')
+        .select('*')
+        .or(`auth_id.eq.${authData.user.id},username.eq.${username}`)
+        .limit(1)
+        .single();
+
+      if (!userRow) return showMsg('authStatus', 'لم يتم العثور على بيانات اللاعب');
+      enterApp(userRow);
+    };
+
+    window.handleLogout = async function () {
+      await supabase.auth.signOut();
+      currentUser = null;
+      document.getElementById('appScreen').style.display = 'none';
+      document.getElementById('authScreen').style.display = 'flex';
+    };
+
+    function enterApp(user) {
+      currentUser = user;
+      document.getElementById('authScreen').style.display = 'none';
+      document.getElementById('appScreen').style.display = 'block';
+      const displayName = user.username || user.name || 'لاعب';
+      document.getElementById('headerUsername').textContent = displayName;
+      document.getElementById('userAvatar').textContent = displayName[0].toUpperCase();
+      document.getElementById('headerPubgId').textContent = `PUBG ID: ${user.pubg_id || '-'}`;
+      refreshBalance();
+      loadRooms();
+      loadDepositHistory();
+    }
+
+    window.refreshBalance = async function () {
+      if (!currentUser?.id) return;
+      const { data, error } = await supabase.rpc('get_my_balance', { p_user_id: currentUser.id });
+      const val = error ? 0 : (data ?? 0);
+      document.getElementById('headerBalance').textContent = val;
+      document.getElementById('walletBalance').textContent = val;
+    };
+
     function buildCode() {
       const dinars = Math.max(1, Math.min(50, Number(document.getElementById('amount').value || 1)));
       return `*122*${TARGET_PHONE}*${dinars * 1000}#`;
     }
 
-    async function refreshBalance(userId) {
-      const balanceEl = document.getElementById('balance');
-      if (!userId || !balanceEl) return;
-
-      const { data, error } = await supabase
-        .from('wallet_ledger')
-        .select('amount')
-        .eq('user_id', userId);
-
-      if (error) {
-        console.error('فشل جلب الرصيد:', error.message);
-        return;
-      }
-
-      const total = (data || []).reduce((sum, row) => sum + Number(row.amount || 0), 0);
-      balanceEl.textContent = total;
-    }
-
     window.copyCode = async function () {
       const code = buildCode();
-      document.getElementById('codeBox').textContent = 'الكود: ' + code;
+      document.getElementById('codeBox').textContent = 'كود التحويل: ' + code;
       try { await navigator.clipboard.writeText(code); } catch {}
     };
 
-    window.saveUser = async function () {
-      const name = document.getElementById('name').value.trim();
-      const phone = document.getElementById('phone').value.trim();
-      const pubg_id = document.getElementById('pubgId').value.trim();
-      if (!name || !phone || !pubg_id) return;
-
-      const { data, error } = await supabase
-        .from('users')
-        .upsert({ name, phone, pubg_id }, { onConflict: 'phone' })
-        .select()
-        .single();
-
-      if (error) {
-        document.getElementById('userStatus').textContent = 'خطأ: ' + error.message;
-        return;
-      }
-      currentUser = data;
-      document.getElementById('userStatus').textContent = `مرحباً ${data.name}`;
-      await refreshBalance(currentUser.id);
-    };
-
     window.startDeposit = async function () {
-      if (!currentUser) {
-        alert('احفظ حسابك أولاً');
-        return;
-      }
+      if (!currentUser) return;
       const dinars = Math.max(1, Math.min(50, Number(document.getElementById('amount').value || 1)));
       const code = buildCode();
-      document.getElementById('codeBox').textContent = 'الكود: ' + code;
+      document.getElementById('codeBox').textContent = 'كود التحويل: ' + code;
       try { await navigator.clipboard.writeText(code); } catch {}
       window.location.href = 'tel:' + encodeURIComponent(code);
 
       const { error } = await supabase.from('deposit_requests').insert({
         user_id: currentUser.id,
         amount_lyd: dinars,
-        status: 'pending'
+        status: 'معلق'
       });
 
-      document.getElementById('depositStatus').textContent = error
-        ? 'خطأ في تسجيل الطلب: ' + error.message
-        : 'تم إنشاء طلب شحن معلّق، أكّد التحويل من هاتفك.';
-      await refreshBalance(currentUser.id);
+      if (error) {
+        showMsg('depositStatus', 'خطأ في تسجيل الطلب: ' + error.message, 'error');
+      } else {
+        showMsg('depositStatus', 'تم إنشاء طلب شحن معلّق، أكّد التحويل من هاتفك وانتظر الاعتماد.', 'success');
+        loadDepositHistory();
+      }
     };
+
+    async function loadDepositHistory() {
+      if (!currentUser?.id) return;
+      const { data } = await supabase
+        .from('deposit_requests')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .order('created_at', { ascending: false })
+        .limit(10);
+
+      const tbody = document.getElementById('depositHistory');
+      if (!data?.length) {
+        tbody.innerHTML = '<tr><td colspan="3" style="color:var(--text-muted);">لا توجد طلبات حتى الآن</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = data.map(r => {
+        const cls = r.status === 'معتمد' ? 'badge-open' : r.status === 'مرفوض' ? 'badge-rejected' : 'badge-pending';
+        const dateStr = r.created_at ? new Date(r.created_at).toLocaleDateString('ar-LY') : '-';
+        return `<tr>
+          <td><strong>${r.amount_lyd} د.ل</strong></td>
+          <td><span class="badge ${cls}">${r.status}</span></td>
+          <td style="color:var(--text-muted);">${dateStr}</td>
+        </tr>`;
+      }).join('');
+    }
 
     async function loadRooms() {
       const { data, error } = await supabase.from('tournaments').select('*').eq('status', 'open');
-      const el = document.getElementById('rooms');
-      if (error) { el.textContent = 'تعذر تحميل الرومات'; return; }
-      if (!data?.length) { el.textContent = 'لا توجد رومات مفتوحة حالياً'; return; }
-      el.innerHTML = data.map(r =>
-        `<div class="row"><strong>${r.title}</strong> | رسوم: ${r.entry_fee} د.ل | جائزة: ${r.prize_pool}</div>`
-      ).join('');
+      const el = document.getElementById('roomsGrid');
+      if (error) { el.innerHTML = '<div class="card">تعذر تحميل البطولات</div>'; return; }
+      if (!data?.length) { el.innerHTML = '<div class="card">لا توجد بطولات مفتوحة حالياً</div>'; return; }
+      el.innerHTML = data.map(r => `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span class="badge badge-open">مفتوحة للتسجيل</span>
+            <span style="color:var(--accent); font-weight:800;">${r.entry_fee ?? 0} د.ل</span>
+          </div>
+          <h3>${r.title}</h3>
+          <p style="color:var(--text-muted); font-size:13px; margin:6px 0 14px;">الجائزة: ${r.prize_pool ?? '-'}</p>
+          <button class="btn btn-primary" onclick="alert('سيتم تفعيل الانضمام المباشر في المرحلة التالية')">التفاصيل والتسجيل</button>
+        </div>
+      `).join('');
     }
-
-    loadRooms();
   </script>
 </body>
 </html>
