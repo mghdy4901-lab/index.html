@@ -346,6 +346,18 @@
       max-width: 600px;
     }
 
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .quick-actions .btn {
+      width: auto;
+      min-width: 150px;
+    }
+
     .grid-cards {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -490,6 +502,7 @@
         <div class="nav-item active" onclick="showPage('home', this)">🏠 الرئيسية</div>
         <div class="nav-item" onclick="showPage('tournaments', this)">🏆 البطولات</div>
         <div class="nav-item" onclick="showPage('wallet', this)">💳 محفظتي</div>
+        <div class="nav-item" onclick="showPage('deductions', this)">💸 الخصومات</div>
         <div class="nav-item" onclick="showPage('leaderboard', this)">📊 الترتيب</div>
         <div class="nav-item" style="margin-top:auto; color:#fca5a5;" onclick="handleLogout()">🚪 تسجيل الخروج</div>
       </aside>
@@ -515,24 +528,32 @@
         <section id="page-home" class="page-section active">
           <div class="hero-banner">
             <h2>أهلاً بك في ساحة البطولات الليبية 🔥</h2>
-            <p>شارك في بطولات السكواد والفردي، وتابع رصيدك ونتائجك ومعلومات الرومات الحصرية من مكان واحد.</p>
+            <p>شارك في بطولات السكواد والفردي، وتابع رصيدك وخصومات التسجيل ومعلومات الرومات الحصرية من مكان واحد.</p>
+            <div class="quick-actions">
+              <button class="btn btn-primary" onclick="showPage('tournaments')">🏆 البطولات والانضمام</button>
+              <button class="btn btn-secondary" onclick="showPage('wallet')">💳 شحن المحفظة</button>
+              <button class="btn btn-secondary" onclick="showPage('deductions')">💸 سجل الخصومات</button>
+            </div>
           </div>
           <div class="grid-cards">
             <div class="card">
               <h3>البطولات المفتوحة</h3>
-              <p style="color:var(--text-muted); font-size:14px;">تصفح الرومات المتاحة وسجّل مقعدك قبل إغلاق العدد.</p>
+              <p style="color:var(--text-muted); font-size:14px;">تصفح الرومات المتاحة، اضغط انضمام للروم، واطّلع على Room ID بعد الدفع.</p>
               <button class="btn btn-secondary" style="margin-top:14px;" onclick="showPage('tournaments')">عرض البطولات</button>
             </div>
             <div class="card">
-              <h3>محفظتي وشحن ليبيانا</h3>
-              <p style="color:var(--text-muted); font-size:14px;">اشحن رصيدك عبر ليبيانا USSD وتابع حالة طلباتك مباشرة.</p>
-              <button class="btn btn-secondary" style="margin-top:14px;" onclick="showPage('wallet')">فتح المحفظة</button>
+              <h3>محفظتي والخصومات</h3>
+              <p style="color:var(--text-muted); font-size:14px;">راجع رصيدك الفعلي، طلبات الشحن، وعمليات خصم رسوم البطولات.</p>
+              <button class="btn btn-secondary" style="margin-top:14px;" onclick="showPage('deductions')">فتح الخصومات</button>
             </div>
           </div>
         </section>
 
         <section id="page-tournaments" class="page-section">
-          <h2 style="margin-bottom:12px;">🏆 البطولات والرومات المتاحة</h2>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <h2>🏆 البطولات والرومات المتاحة</h2>
+            <button class="btn btn-secondary" style="width:auto; padding:8px 14px; font-size:13px;" onclick="loadRooms()">🔄 تحديث الرومات</button>
+          </div>
           <div id="roomsStatus" class="status-msg" style="margin-bottom:14px;"></div>
           <div id="roomsGrid" class="grid-cards">
             <div class="card">جاري تحميل البطولات...</div>
@@ -574,6 +595,28 @@
               </thead>
               <tbody id="depositHistory">
                 <tr><td colspan="3" style="color:var(--text-muted);">لا توجد طلبات حتى الآن</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="page-deductions" class="page-section">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+            <h2>💸 سجل الخصومات وحركات المحفظة</h2>
+            <button class="btn btn-secondary" style="width:auto; padding:8px 14px; font-size:13px;" onclick="loadLedger()">🔄 تحديث السجل</button>
+          </div>
+          <div class="card">
+            <table>
+              <thead>
+                <tr>
+                  <th>النوع</th>
+                  <th>القيمة</th>
+                  <th>البيان</th>
+                  <th>التاريخ</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerHistory">
+                <tr><td colspan="4" style="color:var(--text-muted);">لا توجد حركات مسجلة حتى الآن</td></tr>
               </tbody>
             </table>
           </div>
@@ -635,15 +678,22 @@
     window.showPage = function (pageId, navEl) {
       document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
       document.getElementById(`page-${pageId}`).classList.add('active');
+
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       if (navEl) {
-        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
         navEl.classList.add('active');
+      } else {
+        const match = Array.from(document.querySelectorAll('.nav-item')).find(n => n.getAttribute('onclick')?.includes(`'${pageId}'`));
+        if (match) match.classList.add('active');
       }
+
       if (pageId === 'wallet') {
         refreshBalance();
         loadDepositHistory();
       } else if (pageId === 'tournaments') {
         loadRooms();
+      } else if (pageId === 'deductions') {
+        loadLedger();
       }
     };
 
@@ -720,6 +770,7 @@
       refreshBalance();
       loadRooms();
       loadDepositHistory();
+      loadLedger();
     }
 
     window.refreshBalance = async function () {
@@ -790,7 +841,36 @@
       }).join('');
     }
 
-    async function loadRooms() {
+    window.loadLedger = async function () {
+      if (!currentUser?.id) return;
+      const { data, error } = await supabase
+        .from('wallet_ledger')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .order('created_at', { ascending: false })
+        .limit(20);
+
+      const tbody = document.getElementById('ledgerHistory');
+      if (error || !data?.length) {
+        tbody.innerHTML = '<tr><td colspan="4" style="color:var(--text-muted);">لا توجد حركات مسجلة حتى الآن</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = data.map(row => {
+        const isDeduction = Number(row.amount_lyd) < 0 || row.type === 'tournament_entry';
+        const badgeCls = isDeduction ? 'badge-rejected' : 'badge-open';
+        const typeLabel = isDeduction ? 'خصم بطولة' : 'إيداع / مكافأة';
+        const dateStr = row.created_at ? new Date(row.created_at).toLocaleDateString('ar-LY') : '-';
+        return `<tr>
+          <td><span class="badge ${badgeCls}">${typeLabel}</span></td>
+          <td style="font-weight:700; color:${isDeduction ? '#fca5a5' : '#6ee7b7'};">${row.amount_lyd} د.ل</td>
+          <td>${row.note || row.type || '-'}</td>
+          <td style="color:var(--text-muted);">${dateStr}</td>
+        </tr>`;
+      }).join('');
+    };
+
+    window.loadRooms = async function () {
       const el = document.getElementById('roomsGrid');
       const { data, error } = await supabase.from('tournaments').select('*').eq('status', 'open');
       if (error) { el.innerHTML = '<div class="card">تعذر تحميل البطولات</div>'; return; }
@@ -816,7 +896,7 @@
 
         const btnHtml = isReg
           ? `<button class="btn btn-success" disabled>✅ تم التسجيل في البطولة</button>`
-          : `<button class="btn btn-primary" onclick="joinTournament('${r.id}', ${r.entry_fee ?? 0}, '${(r.title || '').replace(/'/g, '')}')">التسجيل ودفع الرسوم</button>`;
+          : `<button class="btn btn-primary" onclick="joinTournament('${r.id}', ${r.entry_fee ?? 0}, '${(r.title || '').replace(/'/g, '')}')">انضمام للروم وخصم ${r.entry_fee ?? 0} د.ل</button>`;
 
         return `
           <div class="card">
@@ -831,11 +911,11 @@
           </div>
         `;
       }).join('');
-    }
+    };
 
     window.joinTournament = async function (tournamentId, fee, title) {
       if (!currentUser?.id) return;
-      const teamName = prompt(`تأكيد التسجيل في "${title}" برسوم ${fee} د.ل.\n\n(اختياري) اكتب اسم فريقك أو اتركه فارغاً للفردي:`, '');
+      const teamName = prompt(`تأكيد الانضمام للروم "${title}" وخصم ${fee} د.ل.\n\n(اختياري) اكتب اسم فريقك أو اتركه فارغاً للفردي:`, '');
       if (teamName === null) return;
 
       const { data, error } = await supabase.rpc('register_for_tournament', {
@@ -851,9 +931,10 @@
         return showMsg('roomsStatus', data?.error || 'تعذر إتمام التسجيل', 'error');
       }
 
-      showMsg('roomsStatus', 'تم تسجيلك بنجاح وخصم الرسوم من محفظتك!', 'success');
+      showMsg('roomsStatus', 'تم انضمامك للروم وخصم الرسوم من محفظتك بنجاح!', 'success');
       await refreshBalance();
       await loadRooms();
+      await loadLedger();
     };
   </script>
 </body>
