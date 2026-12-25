@@ -757,7 +757,7 @@
       const { error } = await supabase.from('deposit_requests').insert({
         user_id: currentUser.id,
         amount_lyd: dinars,
-        status: 'معلق'
+        status: 'pending'
       });
 
       if (error) {
