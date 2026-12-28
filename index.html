@@ -137,7 +137,7 @@
         <p>منصة بطولات ببجي موبايل الليبية</p>
       </div>
 
-      <div class="auth-tabs">
+      <div id="authTabsBox" class="auth-tabs">
         <div class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">تسجيل الدخول</div>
         <div class="auth-tab" id="tabSignup" onclick="switchAuthTab('signup')">إنشاء حساب</div>
       </div>
@@ -181,6 +181,21 @@
         <button class="btn btn-primary" onclick="handleSignup()">إنشاء الحساب</button>
       </div>
 
+      <div id="recoveryForm" style="display:none;">
+        <div class="form-group">
+          <label>كلمة المرور الجديدة</label>
+          <input id="newPasswordInput" type="password" placeholder="6 أحرف أو أكثر" />
+        </div>
+        <div class="form-group">
+          <label>تأكيد كلمة المرور الجديدة</label>
+          <input id="confirmPasswordInput" type="password" placeholder="أعد كتابة كلمة المرور" />
+        </div>
+        <button class="btn btn-primary" onclick="handleUpdatePassword()">حفظ كلمة المرور الجديدة</button>
+        <div style="text-align:center; margin-top:12px;">
+          <a href="#" onclick="cancelRecovery(event)" style="color:var(--text-muted); font-size:13px; text-decoration:none;">العودة لتسجيل الدخول</a>
+        </div>
+      </div>
+
       <div id="authStatus" class="status-msg"></div>
     </div>
   </div>
@@ -206,7 +221,7 @@
             <div class="avatar" id="userAvatar">P</div>
             <div>
               <div style="font-weight:800; font-size:15px;" id="headerUsername">اللاعب</div>
-              <div style="font-size:12px; color:var(--text-muted);" id="headerMeta">ID: - | البريد: -</div>
+              <div style="font-size:12px; color:var(--text-muted);" id="headerMeta">ID: - | الدور: -</div>
             </div>
           </div>
 
@@ -376,6 +391,7 @@
     let currentUser = null;
     let currentAuthEmail = '';
     let currentLbMode = 'squad';
+    let isRecoveringPassword = false;
 
     function toEmail(input) {
       const v = input.trim();
@@ -389,7 +405,52 @@
       el.className = `status-msg ${type}`;
     }
 
+    function showRecoveryScreen() {
+      isRecoveringPassword = true;
+      document.getElementById('appScreen').style.display = 'none';
+      document.getElementById('authScreen').style.display = 'flex';
+      document.getElementById('authTabsBox').style.display = 'none';
+      document.getElementById('loginForm').style.display = 'none';
+      document.getElementById('signupForm').style.display = 'none';
+      document.getElementById('recoveryForm').style.display = 'block';
+      showMsg('authStatus', 'أدخل كلمة المرور الجديدة لحسابك ثم اضغط حفظ.', 'success');
+    }
+
+    window.cancelRecovery = async function (e) {
+      if (e) e.preventDefault();
+      isRecoveringPassword = false;
+      await supabase.auth.signOut();
+      document.getElementById('recoveryForm').style.display = 'none';
+      document.getElementById('authTabsBox').style.display = 'grid';
+      switchAuthTab('login');
+      history.replaceState(null, '', window.location.pathname);
+    };
+
+    window.handleUpdatePassword = async function () {
+      const p1 = document.getElementById('newPasswordInput').value;
+      const p2 = document.getElementById('confirmPasswordInput').value;
+      if (!p1 || p1.length < 6) return showMsg('authStatus', 'كلمة المرور يجب أن تكون 6 أحرف أو أكثر.', 'error');
+      if (p1 !== p2) return showMsg('authStatus', 'كلمتا المرور غير متطابقتين.', 'error');
+
+      const { error } = await supabase.auth.updateUser({ password: p1 });
+      if (error) return showMsg('authStatus', 'تعذر تحديث كلمة المرور: ' + error.message, 'error');
+
+      isRecoveringPassword = false;
+      document.getElementById('recoveryForm').style.display = 'none';
+      document.getElementById('authTabsBox').style.display = 'grid';
+      switchAuthTab('login');
+      history.replaceState(null, '', window.location.pathname);
+      showMsg('authStatus', 'تم تحديث كلمة المرور بنجاح! يمكنك الآن تسجيل الدخول.', 'success');
+    };
+
+    supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        showRecoveryScreen();
+      }
+    });
+
     window.switchAuthTab = function (tab) {
+      if (isRecoveringPassword) return;
       const isLogin = tab === 'login';
       document.getElementById('tabLogin').classList.toggle('active', isLogin);
       document.getElementById('tabSignup').classList.toggle('active', !isLogin);
@@ -473,6 +534,7 @@
     };
 
     function enterApp(user) {
+      if (isRecoveringPassword) return;
       currentUser = user;
       document.getElementById('authScreen').style.display = 'none';
       document.getElementById('appScreen').style.display = 'block';
