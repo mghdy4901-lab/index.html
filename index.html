@@ -617,15 +617,29 @@
 
     async function loadRooms() {
       const grid = document.getElementById('roomsGrid');
-      const { data: tours, error } = await supabase.from('tournaments').select('*').order('created_at', { ascending: false });
+      const { data: tours, error } = await supabase
+        .from('tournaments')
+        .select('id, title, entry_fee, prize_pool, status, created_at')
+        .order('created_at', { ascending: false });
       if (error) { grid.innerHTML = `<div class="card">تعذر تحميل البطولات: ${esc(error.message)}</div>`; return; }
       if (!tours?.length) { grid.innerHTML = '<div class="card">لا توجد بطولات متاحة حالياً.</div>'; return; }
 
       const { data: regs } = await supabase.from('tournament_registrations').select('tournament_id').eq('user_id', currentUser.id).eq('status', 'registered');
       const joinedSet = new Set((regs || []).map(r => r.tournament_id));
 
+      const secretMap = {};
+      if (joinedSet.size > 0 || currentUser.role === 'admin') {
+        const targetIds = currentUser.role === 'admin' ? tours.map(t => t.id) : Array.from(joinedSet);
+        const { data: secrets } = await supabase
+          .from('room_secrets')
+          .select('tournament_id, room_id, room_password')
+          .in('tournament_id', targetIds);
+        (secrets || []).forEach(s => { secretMap[s.tournament_id] = s; });
+      }
+
       grid.innerHTML = tours.map(t => {
         const joined = joinedSet.has(t.id);
+        const secret = secretMap[t.id];
         return `
           <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -636,9 +650,12 @@
             ${currentUser.role === 'admin' ? `<p style="font-size:11px; color:var(--text-muted); margin-top:6px;">ID: ${esc(t.id)}</p>` : ''}
             ${joined ? `
               <button class="btn btn-success" style="margin-top:12px;">✅ تم التسجيل في البطولة</button>
-              <div class="room-creds">Room ID: <strong>${esc(t.room_id || 'قريباً')}</strong> | Password: <strong>${esc(t.room_password || 'قريباً')}</strong></div>
+              <div class="room-creds">Room ID: <strong>${esc(secret?.room_id || 'قريباً')}</strong> | Password: <strong>${esc(secret?.room_password || 'قريباً')}</strong></div>
             ` : `
               <button class="btn btn-primary" style="margin-top:12px;" onclick="joinTournament('${t.id}', ${t.entry_fee})">انضمام للروم وخصم ${t.entry_fee} د.ل</button>
+              ${currentUser.role === 'admin' && (secret?.room_id || secret?.room_password) ? `
+                <div class="room-creds">معاينة الأدمن — Room ID: <strong>${esc(secret?.room_id || '-')}</strong> | Password: <strong>${esc(secret?.room_password || '-')}</strong></div>
+              ` : ''}
             `}
           </div>
         `;
@@ -735,9 +752,35 @@
       const room_id = document.getElementById('admRoomId').value.trim();
       const room_password = document.getElementById('admRoomPass').value.trim();
       if (!title) return showMsg('adminStatus', 'أدخل عنوان البطولة');
-      const { error } = await supabase.from('tournaments').insert({ title, entry_fee, prize_pool, room_id, room_password, status: 'open' });
-      if (error) showMsg('adminStatus', 'خطأ صلاحيات الأدمن: ' + error.message);
-      else { showMsg('adminStatus', 'تمت إضافة البطولة بنجاح', 'success'); loadRooms(); }
+
+      const { data: created, error } = await supabase
+        .from('tournaments')
+        .insert({ title, entry_fee, prize_pool, status: 'open' })
+        .select('id')
+        .single();
+      if (error) return showMsg('adminStatus', 'خطأ صلاحيات الأدمن: ' + error.message);
+
+      if (room_id || room_password) {
+        const { error: secretErr } = await supabase
+          .from('room_secrets')
+          .upsert({ tournament_id: created.id, room_id, room_password, updated_at: new Date().toISOString() });
+        if (secretErr) return showMsg('adminStatus', 'تمت إضافة البطولة لكن تعذر حفظ بيانات الروم: ' + secretErr.message);
+      }
+
+      showMsg('adminStatus', 'تمت إضافة البطولة وحفظ بيانات الروم بأمان', 'success');
+      loadRooms();
+    };
+
+    window.adminUpdateRoom = async function () {
+      const id = document.getElementById('updTourId').value.trim();
+      const room_id = document.getElementById('updRoomId').value.trim();
+      const room_password = document.getElementById('updRoomPass').value.trim();
+      if (!id) return showMsg('adminStatus', 'أدخل ID البطولة');
+      const { error } = await supabase
+        .from('room_secrets')
+        .upsert({ tournament_id: id, room_id, room_password, updated_at: new Date().toISOString() });
+      if (error) showMsg('adminStatus', 'خطأ: ' + error.message);
+      else { showMsg('adminStatus', 'تم تحديث بيانات الروم بأمان', 'success'); loadRooms(); }
     };
 
     window.adminUpdateRoom = async function () {
