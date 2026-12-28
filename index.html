@@ -490,7 +490,7 @@
 
       const { data: userRow, error: dbErr } = await supabase
         .from('users')
-        .upsert({ auth_id: authData.user?.id, username, name: username, pubg_id, phone }, { onConflict: 'phone' })
+        .upsert({ auth_id: authData.user?.id, username, name: username, email: rawEmail, pubg_id, phone }, { onConflict: 'phone' })
         .select().single();
       if (dbErr) return showMsg('authStatus', 'تعذر حفظ الملف: ' + dbErr.message);
 
@@ -516,9 +516,23 @@
       const password = document.getElementById('loginPassword').value;
       if (!raw || !password) return showMsg('authStatus', 'أدخل اسم المستخدم أو البريد وكلمة المرور');
 
-      const email = toEmail(raw);
+      let email = raw.toLowerCase();
+      if (!email.includes('@')) {
+        // جلب البريد المرتبط باسم المستخدم من قاعدة البيانات عبر RPC
+        const { data: rpcEmail, error: rpcErr } = await supabase.rpc('get_login_email_by_username', {
+          p_username: raw
+        });
+        if (rpcErr || !rpcEmail) {
+          return showMsg('authStatus', 'اسم المستخدم غير مرتبط ببريد إلكتروني، جرّب الدخول بالبريد الإلكتروني');
+        }
+        email = String(rpcEmail).trim().toLowerCase();
+      }
+
       const { data: authData, error: authErr } = await supabase.auth.signInWithPassword({ email, password });
-      if (authErr) return showMsg('authStatus', 'بيانات الدخول غير صحيحة');
+      if (authErr) return showMsg('authStatus', 'بيانات الدخول غير صحيحة: ' + authErr.message);
+
+      // مزامنة البريد في جدول users إذا كان فارغاً
+      await supabase.rpc('sync_my_email_from_auth').catch(() => {});
 
       const { data: userRow } = await supabase.from('users').select('*').eq('auth_id', authData.user.id).limit(1).single();
       currentAuthEmail = email;
