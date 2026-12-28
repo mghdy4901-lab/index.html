@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>PUBG LY | منصة بطولات ببجي - ليبيا</title>a
+  <title>PUBG LY | منصة بطولات ببجي - ليبيا</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -516,221 +516,37 @@
       const password = document.getElementById('loginPassword').value;
       if (!raw || !password) return showMsg('authStatus', 'أدخل اسم المستخدم أو البريد وكلمة المرور');
 
-      let email = raw.toLowerCase();
-      if (!email.includes('@')) {
-        // جلب البريد المرتبط باسم المستخدم من قاعدة البيانات عبر RPC
-        const { data: rpcEmail, error: rpcErr } = await supabase.rpc('get_login_email_by_username', {
-          p_username: raw
-        });
-        if (rpcErr || !rpcEmail) {
-          return showMsg('authStatus', 'اسم المستخدم غير مرتبط ببريد إلكتروني، جرّب الدخول بالبريد الإلكتروني');
+      showMsg('authStatus', 'جاري التحقق من البيانات...', 'success');
+
+      try {
+        let email = raw.toLowerCase();
+        if (!email.includes('@')) {
+          const { data: rpcEmail } = await supabase.rpc('get_login_email_by_username', {
+            p_username: raw
+          });
+          email = rpcEmail ? String(rpcEmail).trim().toLowerCase() : toEmail(raw);
         }
-        email = String(rpcEmail).trim().toLowerCase();
-      }
 
-      const { data: authData, error: authErr } = await supabase.auth.signInWithPassword({ email, password });
-      if (authErr) return showMsg('authStatus', 'بيانات الدخول غير صحيحة: ' + authErr.message);
+        const { data: authData, error: authErr } = await supabase.auth.signInWithPassword({ email, password });
+        if (authErr) {
+          return showMsg('authStatus', 'بيانات الدخول غير صحيحة: ' + authErr.message, 'error');
+        }
 
-      // مزامنة البريد في جدول users إذا كان فارغاً
-      await supabase.rpc('sync_my_email_from_auth').catch(() => {});
+        try {
+          await supabase.rpc('sync_my_email_from_auth');
+        } catch (_) {}
 
-      const { data: userRow } = await supabase.from('users').select('*').eq('auth_id', authData.user.id).limit(1).single();
-      currentAuthEmail = email;
-      enterApp(userRow || { username: raw, pubg_id: '-', role: 'player' });
-    };
+        const { data: userRow } = await supabase
+          .from('users')
+          .select('*')
+          .eq('auth_id', authData.user.id)
+          .limit(1)
+          .maybeSingle();
 
-    window.handleLogout = async function () {
-      await supabase.auth.signOut();
-      currentUser = null;
-      document.getElementById('navAdmin').style.display = 'none';
-      document.getElementById('appScreen').style.display = 'none';
-      document.getElementById('authScreen').style.display = 'flex';
-    };
-
-    function enterApp(user) {
-      if (isRecoveringPassword) return;
-      currentUser = user;
-      document.getElementById('authScreen').style.display = 'none';
-      document.getElementById('appScreen').style.display = 'block';
-      document.getElementById('navAdmin').style.display = user.role === 'admin' ? 'flex' : 'none';
-
-      const name = user.username || user.name || 'لاعب';
-      document.getElementById('headerUsername').textContent = name;
-      document.getElementById('userAvatar').textContent = name[0].toUpperCase();
-      document.getElementById('headerMeta').textContent = `ID: ${user.pubg_id || '-'} | الدور: ${user.role === 'admin' ? 'أدمن' : 'لاعب'}`;
-      refreshBalance();
-      loadRooms();
-      loadComments();
-      loadDepositHistory();
-      loadLedger();
-      loadTeams();
-    }
-
-    window.refreshBalance = async function () {
-      if (!currentUser?.id) return;
-      const { data, error } = await supabase.rpc('get_my_balance', { p_user_id: currentUser.id });
-      const val = error ? 0 : (data ?? 0);
-      document.getElementById('headerBalance').textContent = val;
-      document.getElementById('walletBalance').textContent = val;
-    };
-
-    function buildCode() {
-      const dinars = Math.max(1, Math.min(50, Number(document.getElementById('amount').value || 1)));
-      return `*122*${TARGET_PHONE}*${dinars * 1000}#`;
-    }
-
-    window.copyCode = async function () {
-      const code = buildCode();
-      document.getElementById('codeBox').textContent = 'كود التحويل: ' + code;
-      try { await navigator.clipboard.writeText(code); } catch {}
-    };
-
-    window.startDeposit = async function () {
-      if (!currentUser?.id) return;
-      const dinars = Math.max(1, Math.min(50, Number(document.getElementById('amount').value || 1)));
-      const code = buildCode();
-      document.getElementById('codeBox').textContent = 'كود التحويل: ' + code;
-      try { await navigator.clipboard.writeText(code); } catch {}
-      window.location.href = 'tel:' + encodeURIComponent(code);
-
-      const { error } = await supabase.from('deposit_requests').insert({ user_id: currentUser.id, amount_lyd: dinars, status: 'pending' });
-      if (error) showMsg('depositStatus', 'خطأ: ' + error.message, 'error');
-      else { showMsg('depositStatus', 'تم إرسال طلب الشحن المعلّق.', 'success'); loadDepositHistory(); }
-    };
-
-    async function loadDepositHistory() {
-      if (!currentUser?.id) return;
-      const { data } = await supabase.from('deposit_requests').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(10);
-      const tbody = document.getElementById('depositHistory');
-      if (!data?.length) { tbody.innerHTML = '<tr><td colspan="3" style="color:var(--text-muted);">لا توجد طلبات</td></tr>'; return; }
-      tbody.innerHTML = data.map(r => {
-        const cls = r.status === 'approved' ? 'badge-open' : r.status === 'rejected' ? 'badge-rejected' : 'badge-pending';
-        const label = r.status === 'approved' ? 'معتمد' : r.status === 'rejected' ? 'مرفوض' : 'معلق';
-        return `<tr><td><strong>${r.amount_lyd} د.ل</strong></td><td><span class="badge ${cls}">${label}</span></td><td>${new Date(r.created_at).toLocaleDateString('ar-LY')}</td></tr>`;
-      }).join('');
-    }
-
-    async function loadLedger() {
-      if (!currentUser?.id) return;
-      const { data, error } = await supabase.from('wallet_ledger').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(30);
-      const tbody = document.getElementById('ledgerBody');
-      if (error || !data?.length) { tbody.innerHTML = '<tr><td colspan="4" style="color:var(--text-muted);">لا توجد حركات مسجلة</td></tr>'; return; }
-      tbody.innerHTML = data.map(row => {
-        const amt = Number(row.amount_lyd || 0);
-        const color = amt < 0 ? 'var(--danger)' : 'var(--success)';
-        return `<tr><td>${row.type || 'حركة'}</td><td style="color:${color}; font-weight:800;">${amt} د.ل</td><td>${row.note || '-'}</td><td>${new Date(row.created_at).toLocaleDateString('ar-LY')}</td></tr>`;
-      }).join('');
-    }
-
-    async function loadRooms() {
-      const el = document.getElementById('roomsGrid');
-      const { data, error } = await supabase.from('tournaments').select('*').eq('status', 'open');
-      if (error || !data?.length) { el.innerHTML = '<div class="card">لا توجد بطولات مفتوحة حالياً</div>'; return; }
-
-      let regsSet = new Set();
-      if (currentUser?.id) {
-        const { data: regs } = await supabase.from('tournament_registrations').select('tournament_id').eq('user_id', currentUser.id);
-        if (regs) regs.forEach(x => regsSet.add(x.tournament_id));
-      }
-
-      el.innerHTML = data.map(r => {
-        const isReg = regsSet.has(r.id);
-        const creds = isReg && (r.room_id || r.room_password)
-          ? `<div class="room-creds"><div><strong>Room ID:</strong> ${r.room_id || '-'}</div><div><strong>Password:</strong> ${r.room_password || '-'}</div></div>` : '';
-        const btn = isReg
-          ? `<button class="btn btn-success" disabled>✅ تم التسجيل</button>`
-          : `<button class="btn btn-primary" onclick="joinTournament('${r.id}', ${r.entry_fee ?? 0}, '${(r.title || '').replace(/'/g, '')}')">التسجيل ودفع الرسوم</button>`;
-        return `<div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span class="badge badge-open">${isReg ? 'مسجل' : 'مفتوحة'}</span><strong style="color:var(--accent);">${r.entry_fee ?? 0} د.ل</strong></div><h3>${r.title}</h3><p style="color:var(--text-muted);font-size:13px;margin:6px 0 12px;">الجائزة: ${r.prize_pool ?? '-'}</p>${btn}${creds}</div>`;
-      }).join('');
-    }
-
-    window.joinTournament = async function (tournamentId, fee, title) {
-      if (!currentUser?.id) return;
-      const teamName = prompt(`تأكيد التسجيل في "${title}" برسوم ${fee} د.ل\nاسم الفريق (اختياري):`, '');
-      if (teamName === null) return;
-      const { data, error } = await supabase.rpc('register_for_tournament', { p_tournament_id: tournamentId, p_user_id: currentUser.id, p_team_name: teamName });
-      if (error || !data?.ok) return showMsg('roomsStatus', error?.message || data?.error || 'تعذر التسجيل', 'error');
-      showMsg('roomsStatus', 'تم التسجيل وخصم الرسوم بنجاح!', 'success');
-      await refreshBalance(); await loadRooms(); await loadLedger();
-    };
-
-    window.switchLbTab = function (mode, el) {
-      currentLbMode = mode;
-      document.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
-      if (el) el.classList.add('active');
-      loadLeaderboard();
-    };
-
-    async function loadLeaderboard() {
-      const tbody = document.getElementById('leaderboardBody');
-      let q = supabase.from('tournament_results').select('*');
-      if (currentLbMode === 'squad') q = q.eq('mode', 'squad').order('rank', { ascending: true });
-      else if (currentLbMode === 'solo') q = q.eq('mode', 'solo').order('rank', { ascending: true });
-      else if (currentLbMode === 'kills') q = q.order('kills', { ascending: false });
-      else if (currentLbMode === 'mine' && currentUser?.id) q = q.eq('user_id', currentUser.id).order('created_at', { ascending: false });
-
-      const { data, error } = await q.limit(30);
-      if (error || !data?.length) {
-        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--text-muted);">لا توجد نتائج منشورة بعد</td></tr>';
-        return;
-      }
-      tbody.innerHTML = data.map((row, idx) => `
-        <tr>
-          <td><strong>${idx + 1}</strong></td>
-          <td>${row.participant_name || '-'}</td>
-          <td>#${row.rank ?? '-'}</td>
-          <td>${row.kills ?? 0}</td>
-          <td>${row.points ?? 0}</td>
-          <td style="color:var(--success); font-weight:700;">${row.prize_lyd ?? 0} د.ل</td>
-        </tr>
-      `).join('');
-    }
-
-    window.createTeam = async function () {
-      if (!currentUser?.id) return;
-      const name = document.getElementById('teamName').value.trim();
-      const members = document.getElementById('teamMembers').value.trim();
-      if (!name) return showMsg('teamStatus', 'اكتب اسم الفريق');
-      const { error } = await supabase.from('teams').insert({ captain_id: currentUser.id, name, members });
-      if (error) showMsg('teamStatus', 'خطأ: ' + error.message);
-      else { showMsg('teamStatus', 'تم حفظ الفريق', 'success'); document.getElementById('teamName').value = ''; loadTeams(); }
-    };
-
-    async function loadTeams() {
-      if (!currentUser?.id) return;
-      const { data } = await supabase.from('teams').select('*').eq('captain_id', currentUser.id).order('created_at', { ascending: false });
-      const el = document.getElementById('teamsGrid');
-      if (!data?.length) { el.innerHTML = ''; return; }
-      el.innerHTML = data.map(t => `<div class="card"><h3>👥 ${t.name}</h3><p style="color:var(--text-muted);font-size:13px;margin-top:6px;">${t.members || 'بدون أعضاء إضافيين'}</p></div>`).join('');
-    }
-
-    window.addComment = async function () {
-      if (!currentUser?.id) return;
-      const body = document.getElementById('commentBody').value.trim();
-      if (!body) return;
-      const { error } = await supabase.from('tournament_comments').insert({ user_id: currentUser.id, author_name: currentUser.username || 'لاعب', body });
-      if (!error) { document.getElementById('commentBody').value = ''; loadComments(); }
-    };
-
-    async function loadComments() {
-      const { data } = await supabase.from('tournament_comments').select('*').order('created_at', { ascending: false }).limit(20);
-      const el = document.getElementById('commentsList');
-      if (!data?.length) { el.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">لا توجد تعليقات بعد.</p>'; return; }
-      el.innerHTML = data.map(c => `<div class="comment-item"><div class="comment-meta">${c.author_name || 'لاعب'} • ${new Date(c.created_at).toLocaleDateString('ar-LY')}</div><div>${c.body}</div></div>`).join('');
-    }
-
-    window.submitTicket = async function () {
-      if (!currentUser?.id) return;
-      const subject = document.getElementById('ticketSubject').value.trim();
-      const message = document.getElementById('ticketMessage').value.trim();
-      if (!subject || !message) return showMsg('ticketStatus', 'يرجى تعبئة الموضوع والتفاصيل');
-      const { error } = await supabase.from('support_tickets').insert({ user_id: currentUser.id, subject, message });
-      if (error) showMsg('ticketStatus', 'خطأ: ' + error.message);
-      else {
-        showMsg('ticketStatus', 'تم إرسال التذكرة بنجاح', 'success');
-        document.getElementById('ticketSubject').value = '';
-        document.getElementById('ticketMessage').value = '';
-        loadTickets();
+        currentAuthEmail = email;
+        enterApp(userRow || { username: raw, pubg_id: '-', role: 'player' });
+      } catch (err) {
+        showMsg('authStatus', 'حدث خطأ غير متوقع أثناء الدخول: ' + (err?.message || err), 'error');
       }
     };
 
