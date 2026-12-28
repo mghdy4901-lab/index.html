@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>PUBG LY | منصة بطولات ببجي - ليبيا</title>
+  <title>PUBG LY | منصة بطولات ببجي - ليبيا</title>a
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -393,13 +393,9 @@
     let currentLbMode = 'squad';
     let isRecoveringPassword = false;
 
-    async function resolveLoginEmail(input) {
+    function toEmail(input) {
       const v = input.trim();
       if (v.includes('@')) return v.toLowerCase();
-
-      const { data: rpcEmail } = await supabase.rpc('get_login_email_by_username', { p_username: v });
-      if (rpcEmail) return String(rpcEmail).toLowerCase();
-
       return `${v.toLowerCase().replace(/[^a-z0-9._-]/g, '')}@pubgly.local`;
     }
 
@@ -494,7 +490,7 @@
 
       const { data: userRow, error: dbErr } = await supabase
         .from('users')
-        .upsert({ auth_id: authData.user?.id, username, name: username, email: rawEmail, pubg_id, phone }, { onConflict: 'phone' })
+        .upsert({ auth_id: authData.user?.id, username, name: username, pubg_id, phone }, { onConflict: 'phone' })
         .select().single();
       if (dbErr) return showMsg('authStatus', 'تعذر حفظ الملف: ' + dbErr.message);
 
@@ -504,15 +500,11 @@
 
     window.handleForgotPassword = async function (e) {
       if (e) e.preventDefault();
-      const raw = document.getElementById('loginUsername').value.trim();
-      if (!raw) {
-        return showMsg('authStatus', 'اكتب بريدك الإلكتروني (Gmail) أو اسم المستخدم في خانة الدخول أولاً ثم اضغط «نسيت كلمة المرور؟»', 'error');
+      const raw = document.getElementById('loginUsername').value.trim().toLowerCase();
+      if (!raw || !raw.includes('@')) {
+        return showMsg('authStatus', 'اكتب بريدك الإلكتروني (Gmail) في خانة الدخول أولاً ثم اضغط «نسيت كلمة المرور؟»', 'error');
       }
-      const targetEmail = await resolveLoginEmail(raw);
-      if (!targetEmail || targetEmail.endsWith('@pubgly.local')) {
-        return showMsg('authStatus', 'اكتب بريدك الإلكتروني الحقيقي (Gmail) لاستعادة كلمة المرور.', 'error');
-      }
-      const { error } = await supabase.auth.resetPasswordForEmail(targetEmail, {
+      const { error } = await supabase.auth.resetPasswordForEmail(raw, {
         redirectTo: window.location.origin
       });
       if (error) return showMsg('authStatus', 'تعذر إرسال رابط الاستعادة: ' + error.message, 'error');
@@ -524,15 +516,11 @@
       const password = document.getElementById('loginPassword').value;
       if (!raw || !password) return showMsg('authStatus', 'أدخل اسم المستخدم أو البريد وكلمة المرور');
 
-      const email = await resolveLoginEmail(raw);
+      const email = toEmail(raw);
       const { data: authData, error: authErr } = await supabase.auth.signInWithPassword({ email, password });
       if (authErr) return showMsg('authStatus', 'بيانات الدخول غير صحيحة');
 
       const { data: userRow } = await supabase.from('users').select('*').eq('auth_id', authData.user.id).limit(1).single();
-      if (userRow && !userRow.email && email && !email.endsWith('@pubgly.local')) {
-        await supabase.from('users').update({ email }).eq('id', userRow.id);
-        userRow.email = email;
-      }
       currentAuthEmail = email;
       enterApp(userRow || { username: raw, pubg_id: '-', role: 'player' });
     };
