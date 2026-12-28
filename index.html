@@ -624,7 +624,7 @@
       const { data } = await supabase.from('wallet_ledger').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
       if (!data?.length) { tbody.innerHTML = '<tr><td colspan="4" style="color:var(--text-muted);">لا توجد حركات مالية بعد</td></tr>'; return; }
       tbody.innerHTML = data.map(row => {
-        const amt = Number(row.amount_lyd);
+        const amt = Number(row.amount ?? row.amount_lyd ?? 0);
         return `<tr><td>${esc(row.type)}</td><td style="color:${amt >= 0 ? 'var(--success)' : 'var(--danger)'}; font-weight:700;">${amt >= 0 ? '+' : ''}${amt} د.ل</td><td>${esc(row.note || '-')}</td><td>${new Date(row.created_at).toLocaleDateString('ar-LY')}</td></tr>`;
       }).join('');
     }
