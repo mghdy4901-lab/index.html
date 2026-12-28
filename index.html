@@ -54,6 +54,7 @@
     .btn {
       width: 100%; padding: 11px 16px; border-radius: 10px; border: none; font-size: 14px; font-weight: 700;
       cursor: pointer; transition: .2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      text-decoration: none;
     }
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-primary:hover { background: var(--accent-hover); }
@@ -85,8 +86,17 @@
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
       background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 20px; margin-bottom: 22px;
     }
-    .user-chip { display: flex; align-items: center; gap: 12px; }
-    .avatar { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, var(--accent), #7c3aed); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; }
+    .user-chip { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .avatar {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), #7c3aed);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 18px; overflow: hidden; flex-shrink: 0; color: #fff;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .avatar-sm { width: 26px; height: 26px; border-radius: 7px; font-size: 12px; }
+    .avatar-lg { width: 76px; height: 76px; border-radius: 18px; font-size: 30px; }
+
     .balance-pill { display: flex; align-items: center; gap: 10px; background: var(--bg-main); border: 1px solid var(--border); padding: 8px 16px; border-radius: 12px; }
     .balance-pill strong { color: var(--success); font-size: 18px; }
 
@@ -101,6 +111,11 @@
     .quick-actions .btn { width: auto; min-width: 155px; }
 
     .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin: 16px 0; }
+    .stat-box { background: var(--bg-main); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; }
+    .stat-box strong { display: block; font-size: 26px; color: var(--accent); margin-bottom: 2px; }
+    .stat-box span { font-size: 12px; color: var(--text-muted); }
+
     .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
     .badge { display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; }
     .badge-open { background: rgba(16,185,129,.15); color: var(--success); }
@@ -117,20 +132,35 @@
     th { color: var(--text-muted); font-weight: 600; }
 
     .comment-item { padding: 10px 12px; border-radius: 10px; background: var(--bg-main); border: 1px solid var(--border); margin-bottom: 8px; }
-    .comment-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+    .comment-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+
+    .search-bar { display: flex; gap: 8px; margin-bottom: 14px; }
+    .player-row {
+      display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 8px;
+      cursor: pointer; transition: .15s;
+    }
+    .player-row:hover { background: rgba(255,255,255,.06); }
 
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,.78); z-index: 100;
       display: none; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-box {
-      width: 100%; max-width: 780px; max-height: 86vh; overflow-y: auto;
+      width: 100%; max-width: 820px; max-height: 88vh; overflow-y: auto;
       background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 22px;
     }
-    .slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-top: 14px; }
+    .slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 10px; margin-top: 14px; }
     .slot-card { background: var(--bg-main); border: 1px solid var(--border); border-radius: 12px; padding: 11px; }
     .slot-card.mine { border-color: var(--success); }
-    .slot-player { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .slot-player { font-size: 12px; color: var(--text-muted); margin-top: 5px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .slot-player:hover { color: var(--text-main); }
+
+    .chat-box {
+      background: var(--bg-main); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; height: 260px; overflow-y: auto; margin-bottom: 10px;
+    }
+    .chat-msg { margin-bottom: 10px; padding: 8px 10px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border); }
+    .chat-msg.mine { border-color: rgba(255,87,34,.45); background: rgba(255,87,34,.08); }
 
     @media (max-width: 820px) {
       .sidebar { position: static; width: 100%; border-left: none; border-bottom: 1px solid var(--border); flex-direction: row; overflow-x: auto; padding: 10px; }
@@ -219,6 +249,7 @@
         <div class="sidebar-brand">PUBG <span>LY</span></div>
         <div class="nav-item active" onclick="showPage('home', this)">🏠 الرئيسية</div>
         <div class="nav-item" onclick="showPage('tournaments', this)">🏆 البطولات</div>
+        <div class="nav-item" onclick="showPage('profile', this)">👤 الملف الشخصي</div>
         <div class="nav-item" onclick="showPage('leaderboard', this)">📊 الترتيب والنتائج</div>
         <div class="nav-item" onclick="showPage('teams', this)">👥 الفرق</div>
         <div class="nav-item" onclick="showPage('wallet', this)">💳 محفظتي</div>
@@ -230,7 +261,7 @@
 
       <main class="main-content">
         <header class="topbar">
-          <div class="user-chip">
+          <div class="user-chip" onclick="showPage('profile')" title="فتح الملف الشخصي">
             <div class="avatar" id="userAvatar">P</div>
             <div>
               <div style="font-weight:800; font-size:15px;" id="headerUsername">اللاعب</div>
@@ -249,18 +280,28 @@
         <section id="page-home" class="page-section active">
           <div class="hero-banner">
             <h2>أهلاً بك في ساحة البطولات الليبية 🔥</h2>
-            <p>شارك في البطولات، أنشئ فريقك، راجع سجل الخصومات، وتابع ترتيبك وبيانات الروم بوضوح.</p>
+            <p>شارك في البطولات، اختر سكوادك، دردش مع فريقك، وتابع ملفك الشخصي ونتائجك بوضوح.</p>
             <div class="quick-actions">
               <button class="btn btn-primary" onclick="showPage('tournaments')">🏆 البطولات والانضمام</button>
+              <button class="btn btn-secondary" onclick="showPage('profile')">👤 الملف الشخصي</button>
               <button class="btn btn-secondary" onclick="showPage('leaderboard')">📊 الترتيب والنتائج</button>
               <button class="btn btn-secondary" onclick="showPage('wallet')">💳 شحن المحفظة</button>
-              <button class="btn btn-secondary" onclick="showPage('ledger')">🧾 سجل الخصومات</button>
             </div>
           </div>
         </section>
 
         <section id="page-tournaments" class="page-section">
           <h2 style="margin-bottom:12px;">🏆 البطولات والرومات المتاحة</h2>
+
+          <div class="card" style="margin-bottom:16px;">
+            <div style="font-size:13px; font-weight:700; margin-bottom:8px;">🔎 البحث عن لاعب (بالـ PUBG ID أو اسم المستخدم)</div>
+            <div class="search-bar" style="margin-bottom:0;">
+              <input id="playerSearchInput" placeholder="اكتب ID اللاعب أو اسمه..." onkeydown="if(event.key==='Enter') searchPlayers()" />
+              <button class="btn btn-primary btn-sm" style="min-width:90px;" onclick="searchPlayers()">بحث</button>
+            </div>
+            <div id="playerSearchResults" style="margin-top:10px;"></div>
+          </div>
+
           <div id="roomsStatus" class="status-msg" style="margin-bottom:14px;"></div>
           <div id="roomsGrid" class="grid-cards" style="margin-bottom:22px;">
             <div class="card">جاري تحميل البطولات...</div>
@@ -273,6 +314,72 @@
             </div>
             <button class="btn btn-secondary" style="width:auto;" onclick="addComment()">إرسال التعليق</button>
             <div id="commentsList" style="margin-top:14px;"></div>
+          </div>
+        </section>
+
+        <section id="page-profile" class="page-section">
+          <h2 style="margin-bottom:14px;">👤 ملفي الشخصي</h2>
+          <div class="card" style="margin-bottom:16px;">
+            <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+              <div class="avatar avatar-lg" id="profAvatar">P</div>
+              <div style="flex:1; min-width:200px;">
+                <h3 id="profUsername" style="font-size:22px;">اللاعب</h3>
+                <p id="profMeta" style="color:var(--text-muted); font-size:13px; margin-top:2px;">PUBG ID: -</p>
+                <p id="profBioDisplay" style="margin-top:8px; font-size:14px; color:#d1d5db;"></p>
+              </div>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-box"><strong id="statTournaments">0</strong><span>البطولات المشارك فيها</span></div>
+              <div class="stat-box"><strong id="statTeams">0</strong><span>الفرق التي أنشأتها</span></div>
+              <div class="stat-box"><strong id="statBalance" style="color:var(--success);">0</strong><span>الرصيد الحالي (د.ل)</span></div>
+            </div>
+          </div>
+
+          <div class="grid-cards" style="margin-bottom:16px;">
+            <div class="card">
+              <h3>✏️ تعديل بيانات الملف الشخصي</h3>
+              <div class="form-group" style="margin-top:10px;">
+                <label>معرف اللاعب (PUBG ID)</label>
+                <input id="editPubgId" placeholder="5123456789" />
+              </div>
+              <div class="form-group">
+                <label>المدينة</label>
+                <input id="editCity" placeholder="مثال: طرابلس / بنغازي" />
+              </div>
+              <div class="form-group">
+                <label>رابط الصورة الشخصية (اختياري)</label>
+                <input id="editAvatarUrl" placeholder="https://..." />
+              </div>
+              <div class="form-group">
+                <label>السيرة الذاتية (Bio)</label>
+                <textarea id="editBio" rows="2" placeholder="مثال: لاعب سكواد - رول Assaulter"></textarea>
+              </div>
+              <button class="btn btn-primary" onclick="saveMyProfile()">حفظ التعديلات</button>
+              <div id="profileStatus" class="status-msg"></div>
+            </div>
+
+            <div class="card">
+              <h3>🔐 تغيير كلمة المرور</h3>
+              <div class="form-group" style="margin-top:10px;">
+                <label>كلمة المرور الجديدة</label>
+                <input id="profNewPass" type="password" placeholder="6 أحرف أو أكثر" />
+              </div>
+              <div class="form-group">
+                <label>تأكيد كلمة المرور</label>
+                <input id="profConfirmPass" type="password" placeholder="أعد كتابة كلمة المرور" />
+              </div>
+              <button class="btn btn-secondary" onclick="changePasswordInProfile()">تحديث كلمة المرور</button>
+              <div id="profPassStatus" class="status-msg"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>🎮 سجل مبارياتي والبطولات</h3>
+            <table>
+              <thead><tr><th>البطولة</th><th>النمط</th><th>الفريق</th><th>التاريخ</th><th>الإعادة</th></tr></thead>
+              <tbody id="myMatchesBody"><tr><td colspan="5" style="color:var(--text-muted);">جاري التحميل...</td></tr></tbody>
+            </table>
           </div>
         </section>
 
@@ -376,6 +483,7 @@
               <div class="form-group"><label>الجائزة</label><input id="admPrize" placeholder="100 د.ل" /></div>
               <div class="form-group"><label>Room ID</label><input id="admRoomId" placeholder="1234567" /></div>
               <div class="form-group"><label>Password</label><input id="admRoomPass" placeholder="ly2026" /></div>
+              <div class="form-group"><label>رابط إعادة المباراة (اختياري)</label><input id="admReplayUrl" placeholder="https://youtube.com/..." /></div>
               <button class="btn btn-primary" onclick="adminCreateTournament()">إضافة البطولة</button>
               <div id="adminStatus" class="status-msg"></div>
             </div>
@@ -385,6 +493,7 @@
               <div class="form-group" style="margin-top:10px;"><label>معرف البطولة (ID)</label><input id="updTourId" placeholder="UUID البطولة" /></div>
               <div class="form-group"><label>Room ID الجديد</label><input id="updRoomId" /></div>
               <div class="form-group"><label>Password الجديد</label><input id="updRoomPass" /></div>
+              <div class="form-group"><label>رابط إعادة المباراة (اختياري)</label><input id="updReplayUrl" placeholder="https://youtube.com/..." /></div>
               <button class="btn btn-secondary" onclick="adminUpdateRoom()">تحديث الروم</button>
             </div>
           </div>
@@ -401,6 +510,7 @@
     </div>
   </div>
 
+  <!-- نافذة الفرق والمشاركين + دردشة الفريق -->
   <div id="participantsModal" class="modal-overlay" onclick="if(event.target===this) closeParticipantsModal()">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px;">
@@ -408,8 +518,33 @@
         <button class="btn btn-secondary btn-sm" onclick="closeParticipantsModal()">إغلاق</button>
       </div>
       <p id="pmSub" style="font-size:13px; color:var(--text-muted);"></p>
+
+      <div id="pmTabs" class="sub-tabs" style="margin-top:12px; display:none;">
+        <div class="sub-tab active" id="pmTabSlots" onclick="switchPmTab('slots')">👥 الفرق والسكوادات</div>
+        <div class="sub-tab" id="pmTabChat" onclick="switchPmTab('chat')">💬 دردشة فريقي</div>
+      </div>
+
       <div id="pmStatus" class="status-msg"></div>
       <div id="pmContent" style="margin-top:12px;">جاري التحميل...</div>
+
+      <div id="pmChatSection" style="display:none; margin-top:12px;">
+        <div id="squadChatMessages" class="chat-box">جاري تحميل الرسائل...</div>
+        <div style="display:flex; gap:8px;">
+          <input id="squadChatInput" placeholder="اكتب رسالة لفريقك..." onkeydown="if(event.key==='Enter') sendSquadMessage()" />
+          <button class="btn btn-primary btn-sm" style="min-width:90px;" onclick="sendSquadMessage()">إرسال</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة الملف الشخصي العام لأي لاعب -->
+  <div id="publicProfileModal" class="modal-overlay" onclick="if(event.target===this) document.getElementById('publicProfileModal').style.display='none'">
+    <div class="modal-box" style="max-width:600px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3>ملف اللاعب</h3>
+        <button class="btn btn-secondary btn-sm" onclick="document.getElementById('publicProfileModal').style.display='none'">إغلاق</button>
+      </div>
+      <div id="publicProfileBody">جاري التحميل...</div>
     </div>
   </div>
 
@@ -425,9 +560,19 @@
     let currentAuthEmail = '';
     let currentLbMode = 'squad';
     let isRecoveringPassword = false;
+    let activeModalTournamentId = null;
+    let activeModalSlotName = null;
 
     function esc(str) {
       return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function avatarHtml(avatarUrl, username, sizeClass = 'avatar-sm') {
+      const letter = esc((username || 'P').slice(0, 1).toUpperCase());
+      if (avatarUrl && /^https?:\/\//i.test(avatarUrl)) {
+        return `<div class="avatar ${sizeClass}"><img src="${esc(avatarUrl)}" alt="${letter}" onerror="this.remove();this.parentElement.textContent='${letter}'" /></div>`;
+      }
+      return `<div class="avatar ${sizeClass}">${letter}</div>`;
     }
 
     function modeLabel(mode) {
@@ -488,9 +633,7 @@
     };
 
     supabase.auth.onAuthStateChange((event) => {
-      if (event === 'PASSWORD_RECOVERY') {
-        showRecoveryScreen();
-      }
+      if (event === 'PASSWORD_RECOVERY') showRecoveryScreen();
     });
 
     window.switchAuthTab = function (tab) {
@@ -513,6 +656,7 @@
       }
       if (pageId === 'wallet') { refreshBalance(); loadDepositHistory(); }
       if (pageId === 'tournaments') { loadRooms(); loadComments(); }
+      if (pageId === 'profile') { loadMyProfile(); }
       if (pageId === 'leaderboard') { loadLeaderboard(); }
       if (pageId === 'teams') { loadTeams(); }
       if (pageId === 'ledger') { loadLedger(); }
@@ -520,13 +664,22 @@
       if (pageId === 'admin') { loadAdminDeposits(); }
     };
 
+    function updateHeaderUser(user) {
+      document.getElementById('headerUsername').textContent = user.username || user.name || 'اللاعب';
+      document.getElementById('headerMeta').textContent = `ID: ${user.pubg_id || '-'} | الدور: ${user.role || 'player'}`;
+      const av = document.getElementById('userAvatar');
+      if (user.avatar_url && /^https?:\/\//i.test(user.avatar_url)) {
+        av.innerHTML = `<img src="${esc(user.avatar_url)}" alt="" />`;
+      } else {
+        av.textContent = (user.username || 'P').slice(0, 1).toUpperCase();
+      }
+    }
+
     function enterApp(user) {
       currentUser = user;
       document.getElementById('authScreen').style.display = 'none';
       document.getElementById('appScreen').style.display = 'block';
-      document.getElementById('headerUsername').textContent = user.username || user.name || 'اللاعب';
-      document.getElementById('headerMeta').textContent = `ID: ${user.pubg_id || '-'} | الدور: ${user.role || 'player'}`;
-      document.getElementById('userAvatar').textContent = (user.username || 'P').slice(0, 1).toUpperCase();
+      updateHeaderUser(user);
       document.getElementById('navAdmin').style.display = user.role === 'admin' ? 'flex' : 'none';
       refreshBalance();
     }
@@ -559,45 +712,28 @@
       if (!raw || !raw.includes('@')) {
         return showMsg('authStatus', 'اكتب بريدك الإلكتروني (Gmail) في خانة الدخول أولاً ثم اضغط «نسيت كلمة المرور؟»', 'error');
       }
-      const { error } = await supabase.auth.resetPasswordForEmail(raw, {
-        redirectTo: window.location.origin
-      });
+      const { error } = await supabase.auth.resetPasswordForEmail(raw, { redirectTo: window.location.origin });
       if (error) return showMsg('authStatus', 'تعذر إرسال رابط الاستعادة: ' + error.message, 'error');
-      showMsg('authStatus', 'تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني! تحقق من الوارد (أو الرسائل غير المرغوب فيها).', 'success');
+      showMsg('authStatus', 'تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني!', 'success');
     };
 
     window.handleLogin = async function () {
       const raw = document.getElementById('loginUsername').value.trim();
       const password = document.getElementById('loginPassword').value;
       if (!raw || !password) return showMsg('authStatus', 'أدخل اسم المستخدم أو البريد وكلمة المرور');
-
       showMsg('authStatus', 'جاري التحقق من البيانات...', 'success');
 
       try {
         let email = raw.toLowerCase();
         if (!email.includes('@')) {
-          const { data: rpcEmail } = await supabase.rpc('get_login_email_by_username', {
-            p_username: raw
-          });
+          const { data: rpcEmail } = await supabase.rpc('get_login_email_by_username', { p_username: raw });
           email = rpcEmail ? String(rpcEmail).trim().toLowerCase() : toEmail(raw);
         }
-
         const { data: authData, error: authErr } = await supabase.auth.signInWithPassword({ email, password });
-        if (authErr) {
-          return showMsg('authStatus', 'بيانات الدخول غير صحيحة: ' + authErr.message, 'error');
-        }
+        if (authErr) return showMsg('authStatus', 'بيانات الدخول غير صحيحة: ' + authErr.message, 'error');
+        try { await supabase.rpc('sync_my_email_from_auth'); } catch (_) {}
 
-        try {
-          await supabase.rpc('sync_my_email_from_auth');
-        } catch (_) {}
-
-        const { data: userRow } = await supabase
-          .from('users')
-          .select('*')
-          .eq('auth_id', authData.user.id)
-          .limit(1)
-          .maybeSingle();
-
+        const { data: userRow } = await supabase.from('users').select('*').eq('auth_id', authData.user.id).limit(1).maybeSingle();
         currentAuthEmail = email;
         enterApp(userRow || { username: raw, pubg_id: '-', role: 'player' });
       } catch (err) {
@@ -618,8 +754,150 @@
       const bal = error ? 0 : Number(data || 0);
       document.getElementById('headerBalance').textContent = bal;
       document.getElementById('walletBalance').textContent = bal;
+      const statBal = document.getElementById('statBalance');
+      if (statBal) statBal.textContent = bal;
     }
 
+    // ---------- البحث عن اللاعبين والملف الشخصي العام ----------
+    window.searchPlayers = async function () {
+      const q = document.getElementById('playerSearchInput').value.trim();
+      const box = document.getElementById('playerSearchResults');
+      if (!q) { box.innerHTML = ''; return; }
+      box.innerHTML = '<p style="font-size:13px; color:var(--text-muted);">جاري البحث...</p>';
+
+      const { data, error } = await supabase.rpc('search_players', { p_query: q });
+      if (error) { box.innerHTML = `<p style="font-size:13px; color:#fca5a5;">تعذر البحث: ${esc(error.message)}</p>`; return; }
+      if (!data?.length) { box.innerHTML = '<p style="font-size:13px; color:var(--text-muted);">لا يوجد لاعب مطابق.</p>'; return; }
+
+      box.innerHTML = data.map(p => `
+        <div class="player-row" onclick="openPublicProfile('${p.user_id}')" style="justify-content:space-between; border:1px solid var(--border); margin-bottom:6px; padding:8px 10px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            ${avatarHtml(p.avatar_url, p.username, 'avatar-sm')}
+            <div>
+              <strong>${esc(p.username)}</strong>
+              <div style="font-size:12px; color:var(--text-muted);">PUBG ID: ${esc(p.pubg_id || '-')} ${p.city ? '• ' + esc(p.city) : ''}</div>
+            </div>
+          </div>
+          <span class="badge badge-open">${p.tournaments_count || 0} بطولة</span>
+        </div>
+      `).join('');
+    };
+
+    window.openPublicProfile = async function (userId) {
+      const modal = document.getElementById('publicProfileModal');
+      const body = document.getElementById('publicProfileBody');
+      modal.style.display = 'flex';
+      body.innerHTML = 'جاري تحميل الملف الشخصي...';
+
+      const { data, error } = await supabase.rpc('get_public_profile', { p_user_id: userId });
+      if (error || !data?.ok) {
+        body.innerHTML = `<p style="color:#fca5a5;">تعذر تحميل ملف اللاعب.</p>`;
+        return;
+      }
+
+      const p = data.profile;
+      const matches = data.matches || [];
+      body.innerHTML = `
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
+          ${avatarHtml(p.avatar_url, p.username, 'avatar-lg')}
+          <div>
+            <h3>${esc(p.username)}</h3>
+            <p style="font-size:13px; color:var(--text-muted);">PUBG ID: ${esc(p.pubg_id || '-')} ${p.city ? '• ' + esc(p.city) : ''}</p>
+            <p style="font-size:13px; margin-top:6px;">${esc(p.bio || 'لا توجد سيرة ذاتية بعد.')}</p>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box"><strong>${p.tournaments_count || 0}</strong><span>بطولات</span></div>
+          <div class="stat-box"><strong>${p.teams_count || 0}</strong><span>فرق أنشأها</span></div>
+        </div>
+        <h4 style="margin:12px 0 6px;">آخر المباريات</h4>
+        ${matches.length ? matches.map(m => `
+          <div class="comment-item" style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <strong>${esc(m.title)}</strong>
+              <div style="font-size:12px; color:var(--text-muted);">${modeLabel(m.mode)} • ${esc(m.team_name || '-')}</div>
+            </div>
+            ${m.replay_url ? `<a href="${esc(m.replay_url)}" target="_blank" class="btn btn-primary btn-sm">▶ مشاهدة</a>` : ''}
+          </div>
+        `).join('') : '<p style="color:var(--text-muted); font-size:13px;">لا توجد مباريات بعد.</p>'}
+      `;
+    };
+
+    // ---------- ملفي الشخصي ----------
+    async function loadMyProfile() {
+      if (!currentUser?.id) return;
+      refreshBalance();
+      const { data, error } = await supabase.rpc('get_public_profile', { p_user_id: currentUser.id });
+      if (error || !data?.ok) return;
+
+      const p = data.profile;
+      const matches = data.matches || [];
+      document.getElementById('profUsername').textContent = p.username || 'اللاعب';
+      document.getElementById('profMeta').textContent = `PUBG ID: ${p.pubg_id || '-'}${p.city ? ' | ' + p.city : ''}`;
+      document.getElementById('profBioDisplay').textContent = p.bio || 'أضف سيرة ذاتية تعرّف بها عن نفسك وأسلوب لعبك.';
+      document.getElementById('statTournaments').textContent = p.tournaments_count || 0;
+      document.getElementById('statTeams').textContent = p.teams_count || 0;
+
+      const av = document.getElementById('profAvatar');
+      if (p.avatar_url && /^https?:\/\//i.test(p.avatar_url)) {
+        av.innerHTML = `<img src="${esc(p.avatar_url)}" alt="" />`;
+      } else {
+        av.textContent = (p.username || 'P').slice(0, 1).toUpperCase();
+      }
+
+      document.getElementById('editPubgId').value = p.pubg_id || '';
+      document.getElementById('editCity').value = p.city || '';
+      document.getElementById('editAvatarUrl').value = p.avatar_url || '';
+      document.getElementById('editBio').value = p.bio || '';
+
+      const tbody = document.getElementById('myMatchesBody');
+      if (!matches.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted);">لم تشارك في أي بطولة بعد</td></tr>';
+      } else {
+        tbody.innerHTML = matches.map(m => `
+          <tr>
+            <td><strong>${esc(m.title)}</strong></td>
+            <td>${modeLabel(m.mode)}</td>
+            <td>${esc(m.team_name || '-')}</td>
+            <td>${new Date(m.created_at).toLocaleDateString('ar-LY')}</td>
+            <td>${m.replay_url ? `<a href="${esc(m.replay_url)}" target="_blank" class="btn btn-primary btn-sm">▶ مشاهدة</a>` : '<span style="color:var(--text-muted); font-size:12px;">غير متاح</span>'}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    window.saveMyProfile = async function () {
+      const pubg_id = document.getElementById('editPubgId').value.trim();
+      const city = document.getElementById('editCity').value.trim();
+      const avatar_url = document.getElementById('editAvatarUrl').value.trim();
+      const bio = document.getElementById('editBio').value.trim();
+
+      const { data, error } = await supabase
+        .from('users')
+        .update({ pubg_id, city, avatar_url, bio })
+        .eq('id', currentUser.id)
+        .select()
+        .single();
+      if (error) return showMsg('profileStatus', 'تعذر الحفظ: ' + error.message, 'error');
+      currentUser = data;
+      updateHeaderUser(data);
+      showMsg('profileStatus', 'تم حفظ بيانات ملفك الشخصي بنجاح!', 'success');
+      loadMyProfile();
+    };
+
+    window.changePasswordInProfile = async function () {
+      const p1 = document.getElementById('profNewPass').value;
+      const p2 = document.getElementById('profConfirmPass').value;
+      if (!p1 || p1.length < 6) return showMsg('profPassStatus', 'كلمة المرور يجب أن تكون 6 أحرف أو أكثر.', 'error');
+      if (p1 !== p2) return showMsg('profPassStatus', 'كلمتا المرور غير متطابقتين.', 'error');
+      const { error } = await supabase.auth.updateUser({ password: p1 });
+      if (error) return showMsg('profPassStatus', 'خطأ: ' + error.message, 'error');
+      document.getElementById('profNewPass').value = '';
+      document.getElementById('profConfirmPass').value = '';
+      showMsg('profPassStatus', 'تم تحديث كلمة المرور بنجاح!', 'success');
+    };
+
+    // ---------- المحفظة والسجل ----------
     window.copyCode = function () {
       const amount = Number(document.getElementById('amount').value || 3);
       const code = `*122*${TARGET_PHONE}*${amount}#`;
@@ -654,11 +932,26 @@
       }).join('');
     }
 
+    // ---------- البطولات والانضمام ----------
+    window.joinTournament = async function (tournamentId, fee) {
+      if (!currentUser?.id) return;
+      showMsg('roomsStatus', 'جاري التسجيل وخصم الرسوم...', 'success');
+      const { data, error } = await supabase.rpc('register_for_tournament', {
+        p_tournament_id: tournamentId,
+        p_user_id: currentUser.id
+      });
+      if (error) return showMsg('roomsStatus', 'خطأ: ' + error.message, 'error');
+      if (data && data.ok === false) return showMsg('roomsStatus', data.error || 'تعذر التسجيل', 'error');
+      showMsg('roomsStatus', `تم تسجيلك بنجاح وخصم ${fee} د.ل!`, 'success');
+      refreshBalance();
+      loadRooms();
+    };
+
     async function loadRooms() {
       const grid = document.getElementById('roomsGrid');
       const { data: tours, error } = await supabase
         .from('tournaments')
-        .select('id, title, mode, entry_fee, prize_pool, status, max_players, created_at')
+        .select('id, title, mode, entry_fee, prize_pool, status, max_players, replay_url, created_at')
         .order('created_at', { ascending: false });
       if (error) { grid.innerHTML = `<div class="card">تعذر تحميل البطولات: ${esc(error.message)}</div>`; return; }
       if (!tours?.length) { grid.innerHTML = '<div class="card">لا توجد بطولات متاحة حالياً.</div>'; return; }
@@ -707,7 +1000,7 @@
             ${currentUser.role === 'admin' ? `<p style="font-size:11px; color:var(--text-muted); margin-top:6px;">ID: ${esc(t.id)}</p>` : ''}
             ${joined ? `
               <button class="btn btn-success" style="margin-top:12px;">✅ تم التسجيل في البطولة</button>
-              <button class="btn btn-secondary" style="margin-top:8px;" onclick="openParticipantsModal('${t.id}', '${safeTitle}', '${t.mode}', ${maxPlayers}, true)">👥 ${t.mode === 'solo' ? 'عرض جميع المشاركين' : 'عرض الفرق واختيار فريقك'}</button>
+              <button class="btn btn-secondary" style="margin-top:8px;" onclick="openParticipantsModal('${t.id}', '${safeTitle}', '${t.mode}', ${maxPlayers}, true)">👥 ${t.mode === 'solo' ? 'عرض جميع المشاركين' : 'عرض الفرق والدردشة'}</button>
               ${(isFull || currentUser.role === 'admin') ? `
                 <div class="room-creds">Room ID: <strong>${esc(secret?.room_id || 'قريباً')}</strong> | Password: <strong>${esc(secret?.room_password || 'قريباً')}</strong></div>
               ` : `
@@ -725,18 +1018,34 @@
       }).join('');
     }
 
+    // ---------- الفرق والمشاركون + دردشة الفريق ----------
     window.closeParticipantsModal = function () {
       document.getElementById('participantsModal').style.display = 'none';
     };
 
+    window.switchPmTab = function (tab) {
+      const isSlots = tab === 'slots';
+      document.getElementById('pmTabSlots').classList.toggle('active', isSlots);
+      document.getElementById('pmTabChat').classList.toggle('active', !isSlots);
+      document.getElementById('pmContent').style.display = isSlots ? 'block' : 'none';
+      document.getElementById('pmChatSection').style.display = isSlots ? 'none' : 'block';
+      if (!isSlots) loadSquadChat();
+    };
+
     window.openParticipantsModal = async function (tournamentId, title, mode, maxPlayers, isJoined) {
+      activeModalTournamentId = tournamentId;
+      activeModalSlotName = null;
+
       const modal = document.getElementById('participantsModal');
       const content = document.getElementById('pmContent');
       document.getElementById('pmTitle').textContent = `${title} — ${mode === 'solo' ? 'قائمة المشاركين' : 'الفرق والسكوادات'}`;
       document.getElementById('pmSub').textContent = mode === 'solo'
         ? `نمط سولو • السعة: ${maxPlayers} لاعب`
-        : `نمط ${modeLabel(mode)} • يمكنك اختيار أي فريق غير ممتلئ أو التبديل إليه.`;
+        : `نمط ${modeLabel(mode)} • يمكنك اختيار فريقك والتبديل إليه والدردشة مع أعضائه.`;
       document.getElementById('pmStatus').className = 'status-msg';
+      document.getElementById('pmTabs').style.display = 'none';
+      document.getElementById('pmContent').style.display = 'block';
+      document.getElementById('pmChatSection').style.display = 'none';
       content.innerHTML = 'جاري تحميل قائمة المشاركين...';
       modal.style.display = 'flex';
 
@@ -747,6 +1056,14 @@
       }
 
       const players = list || [];
+      const me = players.find(p => p.user_id === currentUser.id);
+      if (me && me.team_name && mode !== 'solo') {
+        activeModalSlotName = me.team_name;
+        document.getElementById('pmTabs').style.display = 'flex';
+        document.getElementById('pmTabSlots').classList.add('active');
+        document.getElementById('pmTabChat').classList.remove('active');
+      }
+
       if (mode === 'solo') {
         if (!players.length) { content.innerHTML = '<p style="color:var(--text-muted);">لا يوجد مشاركون بعد.</p>'; return; }
         content.innerHTML = `
@@ -756,7 +1073,13 @@
               ${players.map((p, i) => `
                 <tr>
                   <td>${i + 1}</td>
-                  <td><strong>${esc(p.username)}</strong>${p.user_id === currentUser.id ? ' <span class="badge badge-open">أنت</span>' : ''}</td>
+                  <td>
+                    <div class="player-row" onclick="openPublicProfile('${p.user_id}')">
+                      ${avatarHtml(p.avatar_url, p.username, 'avatar-sm')}
+                      <strong>${esc(p.username)}</strong>
+                      ${p.user_id === currentUser.id ? '<span class="badge badge-open">أنت</span>' : ''}
+                    </div>
+                  </td>
                   <td>${esc(p.pubg_id || '-')}</td>
                 </tr>
               `).join('')}
@@ -784,11 +1107,16 @@
         const full = members.length >= cap;
         cards.push(`
           <div class="slot-card ${hasMe ? 'mine' : ''}">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
               <strong>${slotName}</strong>
               <span style="font-size:12px; color:${full ? 'var(--danger)' : 'var(--success)'};">${members.length}/${cap}</span>
             </div>
-            ${members.length ? members.map(m => `<div class="slot-player">• ${esc(m.username)} (${esc(m.pubg_id || '-')})</div>`).join('') : '<div class="slot-player">فارغ</div>'}
+            ${members.length ? members.map(m => `
+              <div class="slot-player" onclick="openPublicProfile('${m.user_id}')" title="عرض ملف اللاعب">
+                ${avatarHtml(m.avatar_url, m.username, 'avatar-sm')}
+                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(m.username)}</span>
+              </div>
+            `).join('') : '<div class="slot-player" style="cursor:default;">فارغ</div>'}
             ${isJoined ? (hasMe
               ? `<button class="btn btn-success btn-sm" style="width:100%; margin-top:8px;">فريقك الحالي</button>`
               : (!full ? `<button class="btn btn-primary btn-sm" style="width:100%; margin-top:8px;" onclick="chooseSlot('${tournamentId}', '${slotName}', '${title}', '${mode}', ${maxPlayers})">دخول هذا الفريق</button>` : `<button class="btn btn-secondary btn-sm" style="width:100%; margin-top:8px;" disabled>ممتلئ</button>`)
@@ -812,6 +1140,53 @@
       openParticipantsModal(tournamentId, title, mode, maxPlayers, true);
     };
 
+    async function loadSquadChat() {
+      const box = document.getElementById('squadChatMessages');
+      if (!activeModalTournamentId || !activeModalSlotName) {
+        box.innerHTML = '<p style="color:var(--text-muted); font-size:13px;">اختر فريقك أولاً لتبدأ الدردشة.</p>';
+        return;
+      }
+      const { data, error } = await supabase
+        .from('squad_chat_messages')
+        .select('*')
+        .eq('tournament_id', activeModalTournamentId)
+        .eq('slot_name', activeModalSlotName)
+        .order('created_at', { ascending: true })
+        .limit(100);
+      if (error) { box.innerHTML = `<p style="color:#fca5a5; font-size:13px;">تعذر تحميل الرسائل: ${esc(error.message)}</p>`; return; }
+      if (!data?.length) { box.innerHTML = `<p style="color:var(--text-muted); font-size:13px;">لا توجد رسائل في ${esc(activeModalSlotName)} بعد. ابدأ المحادثة!</p>`; return; }
+
+      box.innerHTML = data.map(m => `
+        <div class="chat-msg ${m.user_id === currentUser.id ? 'mine' : ''}">
+          <div class="comment-meta">
+            ${avatarHtml(m.avatar_url, m.author_name, 'avatar-sm')}
+            <strong>${esc(m.author_name)}</strong>
+            <span>• ${new Date(m.created_at).toLocaleTimeString('ar-LY', { hour:'2-digit', minute:'2-digit' })}</span>
+          </div>
+          <div style="font-size:14px;">${esc(m.body)}</div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    window.sendSquadMessage = async function () {
+      const input = document.getElementById('squadChatInput');
+      const body = input.value.trim();
+      if (!body || !activeModalTournamentId || !activeModalSlotName) return;
+      input.value = '';
+      const { error } = await supabase.from('squad_chat_messages').insert({
+        tournament_id: activeModalTournamentId,
+        slot_name: activeModalSlotName,
+        user_id: currentUser.id,
+        author_name: currentUser.username,
+        avatar_url: currentUser.avatar_url || null,
+        body
+      });
+      if (error) return showMsg('pmStatus', 'تعذر إرسال الرسالة: ' + error.message, 'error');
+      loadSquadChat();
+    };
+
+    // ---------- باقي الأقسام ----------
     async function loadComments() {
       const list = document.getElementById('commentsList');
       const { data } = await supabase.from('tournament_comments').select('*').order('created_at', { ascending: false }).limit(20);
@@ -892,11 +1267,12 @@
       const prize_pool = document.getElementById('admPrize').value.trim();
       const room_id = document.getElementById('admRoomId').value.trim();
       const room_password = document.getElementById('admRoomPass').value.trim();
+      const replay_url = document.getElementById('admReplayUrl').value.trim() || null;
       if (!title) return showMsg('adminStatus', 'أدخل عنوان البطولة');
 
       const { data: created, error } = await supabase
         .from('tournaments')
-        .insert({ title, mode, entry_fee, prize_pool, status: 'open' })
+        .insert({ title, mode, entry_fee, prize_pool, replay_url, status: 'open' })
         .select('id')
         .single();
       if (error) return showMsg('adminStatus', 'خطأ صلاحيات الأدمن: ' + error.message);
@@ -916,10 +1292,14 @@
       const id = document.getElementById('updTourId').value.trim();
       const room_id = document.getElementById('updRoomId').value.trim();
       const room_password = document.getElementById('updRoomPass').value.trim();
+      const replay_url = document.getElementById('updReplayUrl').value.trim();
       if (!id) return showMsg('adminStatus', 'أدخل ID البطولة');
       const { error } = await supabase
         .from('room_secrets')
         .upsert({ tournament_id: id, room_id, room_password, updated_at: new Date().toISOString() });
+      if (replay_url) {
+        await supabase.from('tournaments').update({ replay_url }).eq('id', id);
+      }
       if (error) showMsg('adminStatus', 'خطأ: ' + error.message);
       else { showMsg('adminStatus', 'تم تحديث بيانات الروم بأمان', 'success'); loadRooms(); }
     };
