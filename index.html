@@ -351,6 +351,14 @@
             <div class="card">
               <h3>إضافة بطولة جديدة</h3>
               <div class="form-group" style="margin-top:10px;"><label>عنوان البطولة</label><input id="admTitle" placeholder="بطولة سكواد الجمعة" /></div>
+              <div class="form-group">
+                <label>نوع البطولة</label>
+                <select id="admMode">
+                  <option value="squad">سكواد (Squad)</option>
+                  <option value="duo">دو (Duo)</option>
+                  <option value="solo">سولو (Solo)</option>
+                </select>
+              </div>
               <div class="form-group"><label>رسوم الدخول (د.ل)</label><input id="admFee" type="number" value="3" /></div>
               <div class="form-group"><label>الجائزة</label><input id="admPrize" placeholder="100 د.ل" /></div>
               <div class="form-group"><label>Room ID</label><input id="admRoomId" placeholder="1234567" /></div>
@@ -395,6 +403,12 @@
 
     function esc(str) {
       return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function modeLabel(mode) {
+      if (mode === 'solo') return 'سولو';
+      if (mode === 'duo') return 'دو';
+      return 'سكواد';
     }
 
     function toEmail(input) {
@@ -619,7 +633,7 @@
       const grid = document.getElementById('roomsGrid');
       const { data: tours, error } = await supabase
         .from('tournaments')
-        .select('id, title, entry_fee, prize_pool, status, created_at')
+        .select('id, title, mode, entry_fee, prize_pool, status, created_at')
         .order('created_at', { ascending: false });
       if (error) { grid.innerHTML = `<div class="card">تعذر تحميل البطولات: ${esc(error.message)}</div>`; return; }
       if (!tours?.length) { grid.innerHTML = '<div class="card">لا توجد بطولات متاحة حالياً.</div>'; return; }
@@ -644,7 +658,7 @@
           <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
               <h3>${esc(t.title)}</h3>
-              <span class="badge badge-open">${esc(t.status || 'open')}</span>
+              <span class="badge badge-open">${modeLabel(t.mode)} • ${esc(t.status || 'open')}</span>
             </div>
             <p style="color:var(--text-muted); font-size:13px;">الرسوم: <strong>${t.entry_fee} د.ل</strong> | الجائزة: <strong>${esc(t.prize_pool || '-')}</strong></p>
             ${currentUser.role === 'admin' ? `<p style="font-size:11px; color:var(--text-muted); margin-top:6px;">ID: ${esc(t.id)}</p>` : ''}
@@ -747,6 +761,7 @@
 
     window.adminCreateTournament = async function () {
       const title = document.getElementById('admTitle').value.trim();
+      const mode = document.getElementById('admMode').value;
       const entry_fee = Number(document.getElementById('admFee').value || 0);
       const prize_pool = document.getElementById('admPrize').value.trim();
       const room_id = document.getElementById('admRoomId').value.trim();
@@ -755,7 +770,7 @@
 
       const { data: created, error } = await supabase
         .from('tournaments')
-        .insert({ title, entry_fee, prize_pool, status: 'open' })
+        .insert({ title, mode, entry_fee, prize_pool, status: 'open' })
         .select('id')
         .single();
       if (error) return showMsg('adminStatus', 'خطأ صلاحيات الأدمن: ' + error.message);
@@ -781,16 +796,6 @@
         .upsert({ tournament_id: id, room_id, room_password, updated_at: new Date().toISOString() });
       if (error) showMsg('adminStatus', 'خطأ: ' + error.message);
       else { showMsg('adminStatus', 'تم تحديث بيانات الروم بأمان', 'success'); loadRooms(); }
-    };
-
-    window.adminUpdateRoom = async function () {
-      const id = document.getElementById('updTourId').value.trim();
-      const room_id = document.getElementById('updRoomId').value.trim();
-      const room_password = document.getElementById('updRoomPass').value.trim();
-      if (!id) return showMsg('adminStatus', 'أدخل ID البطولة');
-      const { error } = await supabase.from('tournaments').update({ room_id, room_password }).eq('id', id);
-      if (error) showMsg('adminStatus', 'خطأ: ' + error.message);
-      else { showMsg('adminStatus', 'تم تحديث بيانات الروم', 'success'); loadRooms(); }
     };
 
     async function loadAdminDeposits() {
