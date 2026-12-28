@@ -119,6 +119,19 @@
     .comment-item { padding: 10px 12px; border-radius: 10px; background: var(--bg-main); border: 1px solid var(--border); margin-bottom: 8px; }
     .comment-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
 
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.78); z-index: 100;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      width: 100%; max-width: 780px; max-height: 86vh; overflow-y: auto;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 22px;
+    }
+    .slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-top: 14px; }
+    .slot-card { background: var(--bg-main); border: 1px solid var(--border); border-radius: 12px; padding: 11px; }
+    .slot-card.mine { border-color: var(--success); }
+    .slot-player { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
     @media (max-width: 820px) {
       .sidebar { position: static; width: 100%; border-left: none; border-bottom: 1px solid var(--border); flex-direction: row; overflow-x: auto; padding: 10px; }
       .sidebar-brand { display: none; }
@@ -388,6 +401,18 @@
     </div>
   </div>
 
+  <div id="participantsModal" class="modal-overlay" onclick="if(event.target===this) closeParticipantsModal()">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px;">
+        <h3 id="pmTitle">المشاركون والفرق</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeParticipantsModal()">إغلاق</button>
+      </div>
+      <p id="pmSub" style="font-size:13px; color:var(--text-muted);"></p>
+      <div id="pmStatus" class="status-msg"></div>
+      <div id="pmContent" style="margin-top:12px;">جاري التحميل...</div>
+    </div>
+  </div>
+
   <script type="module">
     import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
@@ -633,13 +658,23 @@
       const grid = document.getElementById('roomsGrid');
       const { data: tours, error } = await supabase
         .from('tournaments')
-        .select('id, title, mode, entry_fee, prize_pool, status, created_at')
+        .select('id, title, mode, entry_fee, prize_pool, status, max_players, created_at')
         .order('created_at', { ascending: false });
       if (error) { grid.innerHTML = `<div class="card">تعذر تحميل البطولات: ${esc(error.message)}</div>`; return; }
       if (!tours?.length) { grid.innerHTML = '<div class="card">لا توجد بطولات متاحة حالياً.</div>'; return; }
 
-      const { data: regs } = await supabase.from('tournament_registrations').select('tournament_id').eq('user_id', currentUser.id).eq('status', 'registered');
+      const { data: regs } = await supabase
+        .from('tournament_registrations')
+        .select('tournament_id, team_name')
+        .eq('user_id', currentUser.id)
+        .eq('status', 'registered');
       const joinedSet = new Set((regs || []).map(r => r.tournament_id));
+      const mySlotMap = {};
+      (regs || []).forEach(r => { mySlotMap[r.tournament_id] = r.team_name || ''; });
+
+      const countMap = {};
+      const { data: counts } = await supabase.rpc('get_tournament_counts');
+      (counts || []).forEach(c => { countMap[c.tournament_id] = Number(c.registered_count || 0); });
 
       const secretMap = {};
       if (joinedSet.size > 0 || currentUser.role === 'admin') {
@@ -654,6 +689,12 @@
       grid.innerHTML = tours.map(t => {
         const joined = joinedSet.has(t.id);
         const secret = secretMap[t.id];
+        const count = countMap[t.id] || 0;
+        const maxPlayers = Number(t.max_players || 100);
+        const isFull = count >= maxPlayers;
+        const mySlot = mySlotMap[t.id];
+        const safeTitle = esc(t.title).replace(/'/g, "\\'");
+
         return `
           <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -661,12 +702,20 @@
               <span class="badge badge-open">${modeLabel(t.mode)} • ${esc(t.status || 'open')}</span>
             </div>
             <p style="color:var(--text-muted); font-size:13px;">الرسوم: <strong>${t.entry_fee} د.ل</strong> | الجائزة: <strong>${esc(t.prize_pool || '-')}</strong></p>
+            <p style="font-size:13px; margin-top:6px;">المشاركون: <strong style="color:${isFull ? 'var(--success)' : 'var(--warning)'};">${count} / ${maxPlayers}</strong> لاعب</p>
+            ${joined && mySlot ? `<p style="font-size:12px; color:#93c5fd; margin-top:4px;">فريقك الحالي: <strong>${esc(mySlot)}</strong></p>` : ''}
             ${currentUser.role === 'admin' ? `<p style="font-size:11px; color:var(--text-muted); margin-top:6px;">ID: ${esc(t.id)}</p>` : ''}
             ${joined ? `
               <button class="btn btn-success" style="margin-top:12px;">✅ تم التسجيل في البطولة</button>
-              <div class="room-creds">Room ID: <strong>${esc(secret?.room_id || 'قريباً')}</strong> | Password: <strong>${esc(secret?.room_password || 'قريباً')}</strong></div>
+              <button class="btn btn-secondary" style="margin-top:8px;" onclick="openParticipantsModal('${t.id}', '${safeTitle}', '${t.mode}', ${maxPlayers}, true)">👥 ${t.mode === 'solo' ? 'عرض جميع المشاركين' : 'عرض الفرق واختيار فريقك'}</button>
+              ${(isFull || currentUser.role === 'admin') ? `
+                <div class="room-creds">Room ID: <strong>${esc(secret?.room_id || 'قريباً')}</strong> | Password: <strong>${esc(secret?.room_password || 'قريباً')}</strong></div>
+              ` : `
+                <div class="room-creds" style="border-color:var(--warning); color:#fde68a;">⏳ سيظهر Room ID و Password تلقائياً عند اكتمال العدد (${maxPlayers} لاعب).</div>
+              `}
             ` : `
-              <button class="btn btn-primary" style="margin-top:12px;" onclick="joinTournament('${t.id}', ${t.entry_fee})">انضمام للروم وخصم ${t.entry_fee} د.ل</button>
+              <button class="btn btn-primary" style="margin-top:12px;" onclick="joinTournament('${t.id}', ${t.entry_fee})" ${isFull ? 'disabled' : ''}>${isFull ? 'البطولة مكتملة' : `انضمام للروم وخصم ${t.entry_fee} د.ل`}</button>
+              <button class="btn btn-secondary" style="margin-top:8px;" onclick="openParticipantsModal('${t.id}', '${safeTitle}', '${t.mode}', ${maxPlayers}, false)">👥 معاينة ${t.mode === 'solo' ? 'المشاركين' : 'الفرق'}</button>
               ${currentUser.role === 'admin' && (secret?.room_id || secret?.room_password) ? `
                 <div class="room-creds">معاينة الأدمن — Room ID: <strong>${esc(secret?.room_id || '-')}</strong> | Password: <strong>${esc(secret?.room_password || '-')}</strong></div>
               ` : ''}
@@ -676,14 +725,91 @@
       }).join('');
     }
 
-    window.joinTournament = async function (tournamentId, fee) {
-      showMsg('roomsStatus', 'جاري تسجيل الدخول وخصم الرسوم...', 'success');
-      const { data, error } = await supabase.rpc('register_for_tournament', { p_tournament_id: tournamentId, p_user_id: currentUser.id, p_team_name: null });
-      if (error) return showMsg('roomsStatus', 'خطأ: ' + error.message);
-      if (data && data.ok === false) return showMsg('roomsStatus', data.error || 'تعذر التسجيل');
-      showMsg('roomsStatus', `تم تسجيلك بنجاح وخصم ${fee} د.ل. بيانات الروم ظهرت الآن!`, 'success');
-      refreshBalance();
+    window.closeParticipantsModal = function () {
+      document.getElementById('participantsModal').style.display = 'none';
+    };
+
+    window.openParticipantsModal = async function (tournamentId, title, mode, maxPlayers, isJoined) {
+      const modal = document.getElementById('participantsModal');
+      const content = document.getElementById('pmContent');
+      document.getElementById('pmTitle').textContent = `${title} — ${mode === 'solo' ? 'قائمة المشاركين' : 'الفرق والسكوادات'}`;
+      document.getElementById('pmSub').textContent = mode === 'solo'
+        ? `نمط سولو • السعة: ${maxPlayers} لاعب`
+        : `نمط ${modeLabel(mode)} • يمكنك اختيار أي فريق غير ممتلئ أو التبديل إليه.`;
+      document.getElementById('pmStatus').className = 'status-msg';
+      content.innerHTML = 'جاري تحميل قائمة المشاركين...';
+      modal.style.display = 'flex';
+
+      const { data: list, error } = await supabase.rpc('get_tournament_participants', { p_tournament_id: tournamentId });
+      if (error) {
+        content.innerHTML = `<div class="status-msg error" style="display:block;">تعذر تحميل المشاركين: ${esc(error.message)}</div>`;
+        return;
+      }
+
+      const players = list || [];
+      if (mode === 'solo') {
+        if (!players.length) { content.innerHTML = '<p style="color:var(--text-muted);">لا يوجد مشاركون بعد.</p>'; return; }
+        content.innerHTML = `
+          <table>
+            <thead><tr><th>#</th><th>اللاعب</th><th>PUBG ID</th></tr></thead>
+            <tbody>
+              ${players.map((p, i) => `
+                <tr>
+                  <td>${i + 1}</td>
+                  <td><strong>${esc(p.username)}</strong>${p.user_id === currentUser.id ? ' <span class="badge badge-open">أنت</span>' : ''}</td>
+                  <td>${esc(p.pubg_id || '-')}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+        return;
+      }
+
+      const cap = mode === 'duo' ? 2 : 4;
+      const totalSlots = Math.max(1, Math.ceil(maxPlayers / cap));
+      const labelPrefix = mode === 'duo' ? 'فريق' : 'سكواد';
+      const bySlot = {};
+      players.forEach(p => {
+        const key = p.team_name || 'بدون فريق';
+        if (!bySlot[key]) bySlot[key] = [];
+        bySlot[key].push(p);
+      });
+
+      const cards = [];
+      for (let i = 1; i <= totalSlots; i++) {
+        const slotName = `${labelPrefix} ${i}`;
+        const members = bySlot[slotName] || [];
+        const hasMe = members.some(m => m.user_id === currentUser.id);
+        const full = members.length >= cap;
+        cards.push(`
+          <div class="slot-card ${hasMe ? 'mine' : ''}">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>${slotName}</strong>
+              <span style="font-size:12px; color:${full ? 'var(--danger)' : 'var(--success)'};">${members.length}/${cap}</span>
+            </div>
+            ${members.length ? members.map(m => `<div class="slot-player">• ${esc(m.username)} (${esc(m.pubg_id || '-')})</div>`).join('') : '<div class="slot-player">فارغ</div>'}
+            ${isJoined ? (hasMe
+              ? `<button class="btn btn-success btn-sm" style="width:100%; margin-top:8px;">فريقك الحالي</button>`
+              : (!full ? `<button class="btn btn-primary btn-sm" style="width:100%; margin-top:8px;" onclick="chooseSlot('${tournamentId}', '${slotName}', '${title}', '${mode}', ${maxPlayers})">دخول هذا الفريق</button>` : `<button class="btn btn-secondary btn-sm" style="width:100%; margin-top:8px;" disabled>ممتلئ</button>`)
+            ) : ''}
+          </div>
+        `);
+      }
+      content.innerHTML = `<div class="slot-grid">${cards.join('')}</div>`;
+    };
+
+    window.chooseSlot = async function (tournamentId, slotName, title, mode, maxPlayers) {
+      showMsg('pmStatus', 'جاري نقلك إلى ' + slotName + '...', 'success');
+      const { data, error } = await supabase.rpc('set_my_tournament_slot', {
+        p_tournament_id: tournamentId,
+        p_slot_name: slotName
+      });
+      if (error) return showMsg('pmStatus', 'خطأ: ' + error.message, 'error');
+      if (data && data.ok === false) return showMsg('pmStatus', data.error || 'تعذر اختيار الفريق', 'error');
+      showMsg('pmStatus', `تم وضعك في ${slotName} بنجاح!`, 'success');
       loadRooms();
+      openParticipantsModal(tournamentId, title, mode, maxPlayers, true);
     };
 
     async function loadComments() {
