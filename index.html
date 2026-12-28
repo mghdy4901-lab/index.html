@@ -145,19 +145,26 @@
       <div id="loginForm">
         <div class="form-group">
           <label>اسم المستخدم أو البريد الإلكتروني</label>
-          <input id="loginUsername" placeholder="مثال: ahmed_ly أو email@example.com" />
+          <input id="loginUsername" placeholder="مثال: ahmed_ly أو email@gmail.com" />
         </div>
         <div class="form-group">
           <label>كلمة المرور</label>
           <input id="loginPassword" type="password" placeholder="••••••••" />
         </div>
         <button class="btn btn-primary" onclick="handleLogin()">دخول إلى المنصة</button>
+        <div style="text-align:center; margin-top:12px;">
+          <a href="#" onclick="handleForgotPassword(event)" style="color:var(--accent); font-size:13px; text-decoration:none; font-weight:700;">نسيت كلمة المرور؟</a>
+        </div>
       </div>
 
       <div id="signupForm" style="display:none;">
         <div class="form-group">
           <label>اسم المستخدم</label>
           <input id="signupUsername" placeholder="مثال: ahmed_ly" />
+        </div>
+        <div class="form-group">
+          <label>البريد الإلكتروني (Gmail)</label>
+          <input id="signupEmail" type="email" autocomplete="email" placeholder="example@gmail.com" />
         </div>
         <div class="form-group">
           <label>معرف اللاعب (PUBG ID)</label>
@@ -410,13 +417,14 @@
 
     window.handleSignup = async function () {
       const username = document.getElementById('signupUsername').value.trim();
+      const rawEmail = document.getElementById('signupEmail').value.trim().toLowerCase();
       const pubg_id = document.getElementById('signupPubgId').value.trim();
       const phone = document.getElementById('signupPhone').value.trim();
       const password = document.getElementById('signupPassword').value;
-      if (!username || !pubg_id || !phone || !password) return showMsg('authStatus', 'يرجى تعبئة جميع الحقول');
+      if (!username || !rawEmail || !pubg_id || !phone || !password) return showMsg('authStatus', 'يرجى تعبئة جميع الحقول');
+      if (!rawEmail.includes('@')) return showMsg('authStatus', 'يرجى إدخال بريد إلكتروني صحيح (مثل name@gmail.com)');
 
-      const email = toEmail(username);
-      const { data: authData, error: authErr } = await supabase.auth.signUp({ email, password });
+      const { data: authData, error: authErr } = await supabase.auth.signUp({ email: rawEmail, password });
       if (authErr) return showMsg('authStatus', 'خطأ في إنشاء الحساب: ' + authErr.message);
 
       const { data: userRow, error: dbErr } = await supabase
@@ -425,8 +433,21 @@
         .select().single();
       if (dbErr) return showMsg('authStatus', 'تعذر حفظ الملف: ' + dbErr.message);
 
-      currentAuthEmail = email;
+      currentAuthEmail = rawEmail;
       enterApp(userRow);
+    };
+
+    window.handleForgotPassword = async function (e) {
+      if (e) e.preventDefault();
+      const raw = document.getElementById('loginUsername').value.trim().toLowerCase();
+      if (!raw || !raw.includes('@')) {
+        return showMsg('authStatus', 'اكتب بريدك الإلكتروني (Gmail) في خانة الدخول أولاً ثم اضغط «نسيت كلمة المرور؟»', 'error');
+      }
+      const { error } = await supabase.auth.resetPasswordForEmail(raw, {
+        redirectTo: window.location.origin
+      });
+      if (error) return showMsg('authStatus', 'تعذر إرسال رابط الاستعادة: ' + error.message, 'error');
+      showMsg('authStatus', 'تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني! تحقق من الوارد (أو الرسائل غير المرغوب فيها).', 'success');
     };
 
     window.handleLogin = async function () {
