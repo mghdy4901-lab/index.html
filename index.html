@@ -504,12 +504,22 @@
         let idVal = document.getElementById('loginIdentifier').value.trim();
         const password = document.getElementById('loginPassword').value;
         if (!idVal || !password) return toast('أدخل البيانات', 'err');
+
+        const trySignIn = async (emailToUse) => supabase.auth.signInWithPassword({ email: emailToUse, password });
+
         if (!idVal.includes('@')) {
-          const { data: email } = await supabase.rpc('get_login_email_by_username', { p_username: idVal });
-          if (!email) return toast('اسم المستخدم غير موجود', 'err');
+          const { data: email, error: rpcErr } = await supabase.rpc('get_login_email_by_username', { p_username: idVal });
+          if (rpcErr || !email) {
+            const fallbackEmail = `${idVal.toLowerCase()}@pubgly.local`;
+            const res = await trySignIn(fallbackEmail);
+            if (res.error) return toast('اسم المستخدم غير موجود أو كلمة المرور غير صحيحة', 'err');
+            await bootSession();
+            return;
+          }
           idVal = email;
         }
-        const { error } = await supabase.auth.signInWithPassword({ email: idVal, password });
+
+        const { error } = await trySignIn(idVal);
         if (error) return toast(error.message, 'err');
         await bootSession();
       } catch (e) { toast(e.message, 'err'); }
@@ -522,10 +532,12 @@
         const phone = document.getElementById('signupPhone').value.trim();
         const pubg_id = document.getElementById('signupPubgId').value.trim();
         const password = document.getElementById('signupPassword').value;
+        if (!username || !email || !password) return toast('أدخل اسم المستخدم والبريد وكلمة المرور', 'err');
+
         const { data, error } = await supabase.auth.signUp({ email, password });
         if (error) return toast(error.message, 'err');
         if (data.user) {
-          await supabase.from('users').insert({ auth_id: data.user.id, username, email, phone, pubg_id });
+          await supabase.from('users').insert({ auth_id: data.user.id, username, email: email.toLowerCase(), phone, pubg_id });
         }
         toast('تم إنشاء الحساب');
         await bootSession();
