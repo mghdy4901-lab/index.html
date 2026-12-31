@@ -111,9 +111,9 @@
     .quick-actions .btn { width: auto; min-width: 155px; }
 
     .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin: 16px 0; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
     .stat-box { background: var(--bg-main); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; }
-    .stat-box strong { display: block; font-size: 26px; color: var(--accent); margin-bottom: 2px; }
+    .stat-box strong { display: block; font-size: 24px; color: var(--accent); margin-bottom: 2px; }
     .stat-box span { font-size: 12px; color: var(--text-muted); }
 
     .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
@@ -121,6 +121,7 @@
     .badge-open { background: rgba(16,185,129,.15); color: var(--success); }
     .badge-pending { background: rgba(245,158,11,.15); color: var(--warning); }
     .badge-rejected { background: rgba(239,68,68,.15); color: var(--danger); }
+    .badge-role { background: rgba(124,58,237,.18); color: #c4b5fd; margin-left: 4px; }
 
     .sub-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .sub-tab { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-muted); font-weight: 700; font-size: 13px; cursor: pointer; }
@@ -128,7 +129,7 @@
 
     .room-creds { margin-top: 10px; padding: 10px 12px; background: var(--bg-main); border: 1px dashed var(--success); border-radius: 10px; font-size: 13px; color: #a7f3d0; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { padding: 11px 10px; text-align: right; border-bottom: 1px solid var(--border); font-size: 14px; }
+    th, td { padding: 11px 10px; text-align: right; border-bottom: 1px solid var(--border); font-size: 13px; }
     th { color: var(--text-muted); font-weight: 600; }
 
     .comment-item { padding: 10px 12px; border-radius: 10px; background: var(--bg-main); border: 1px solid var(--border); margin-bottom: 8px; }
@@ -325,12 +326,15 @@
               <div style="flex:1; min-width:200px;">
                 <h3 id="profUsername" style="font-size:22px;">اللاعب</h3>
                 <p id="profMeta" style="color:var(--text-muted); font-size:13px; margin-top:2px;">PUBG ID: -</p>
+                <div id="profBadges" style="margin-top:6px;"></div>
                 <p id="profBioDisplay" style="margin-top:8px; font-size:14px; color:#d1d5db;"></p>
               </div>
             </div>
 
             <div class="stats-grid">
               <div class="stat-box"><strong id="statTournaments">0</strong><span>البطولات المشارك فيها</span></div>
+              <div class="stat-box"><strong id="statWins" style="color:var(--warning);">0</strong><span>مرات الفوز</span></div>
+              <div class="stat-box"><strong id="statKills" style="color:#f87171;">0</strong><span>إجمالي القتلات</span></div>
               <div class="stat-box"><strong id="statTeams">0</strong><span>الفرق التي أنشأتها</span></div>
               <div class="stat-box"><strong id="statBalance" style="color:var(--success);">0</strong><span>الرصيد الحالي (د.ل)</span></div>
             </div>
@@ -344,6 +348,16 @@
                 <input id="editPubgId" placeholder="5123456789" />
               </div>
               <div class="form-group">
+                <label>دور اللعب المفضل (Playstyle)</label>
+                <select id="editPlaystyle">
+                  <option value="">اختر دورك</option>
+                  <option value="IGL - قائد فريق">IGL - قائد فريق</option>
+                  <option value="Assaulter - هجوم">Assaulter - هجوم</option>
+                  <option value="Sniper - قناص">Sniper - قناص</option>
+                  <option value="Support - دعم">Support - دعم</option>
+                </select>
+              </div>
+              <div class="form-group">
                 <label>المدينة</label>
                 <input id="editCity" placeholder="مثال: طرابلس / بنغازي" />
               </div>
@@ -353,7 +367,7 @@
               </div>
               <div class="form-group">
                 <label>السيرة الذاتية (Bio)</label>
-                <textarea id="editBio" rows="2" placeholder="مثال: لاعب سكواد - رول Assaulter"></textarea>
+                <textarea id="editBio" rows="2" placeholder="مثال: لاعب سكواد متفرغ يومياً"></textarea>
               </div>
               <button class="btn btn-primary" onclick="saveMyProfile()">حفظ التعديلات</button>
               <div id="profileStatus" class="status-msg"></div>
@@ -413,23 +427,39 @@
         </section>
 
         <section id="page-wallet" class="page-section">
-          <h2 style="margin-bottom:14px;">💳 محفظتي وشحن رصيد ليبيانا</h2>
-          <div class="card" style="margin-bottom:18px;">
-            <p style="color:var(--text-muted); font-size:14px;">الرصيد المتاح حالياً</p>
-            <div style="font-size:32px; font-weight:800; color:var(--success); margin:6px 0 16px;">
-              <span id="walletBalance">0</span> د.ل
+          <h2 style="margin-bottom:14px;">💳 محفظتي (شحن وسحب ليبيانا)</h2>
+          <div class="grid-cards" style="margin-bottom:18px;">
+            <div class="card">
+              <p style="color:var(--text-muted); font-size:14px;">الرصيد المتاح حالياً</p>
+              <div style="font-size:32px; font-weight:800; color:var(--success); margin:6px 0 14px;">
+                <span id="walletBalance">0</span> د.ل
+              </div>
+              <div class="form-group">
+                <label>مبلغ الشحن (بالدينار الليبي)</label>
+                <input id="amount" type="number" min="1" max="50" value="3" />
+              </div>
+              <div class="quick-actions">
+                <button class="btn btn-primary" onclick="openLibyanaDialer()">📞 تحويل وشحن (ليبيانا)</button>
+                <button class="btn btn-secondary" onclick="copyCode()">نسخ الكود</button>
+              </div>
+              <p id="codeBox" style="margin-top:12px; color:#93c5fd; font-weight:700;"></p>
+              <button id="confirmSentBtn" class="btn btn-success" style="margin-top:10px; display:none; cursor:pointer;" onclick="confirmDepositSent()">✅ أرسلت المبلغ (ارفع الطلب للأدمن)</button>
+              <div id="depositStatus" class="status-msg"></div>
             </div>
-            <div class="form-group" style="max-width:260px;">
-              <label>مبلغ الشحن (بالدينار الليبي)</label>
-              <input id="amount" type="number" min="1" max="50" value="3" />
+
+            <div class="card">
+              <h3>💸 سحب الأرباح (تحويل ليبيانا)</h3>
+              <div class="form-group" style="margin-top:10px;">
+                <label>المبلغ المراد سحبه (د.ل)</label>
+                <input id="withdrawAmount" type="number" min="1" placeholder="مثال: 10" />
+              </div>
+              <div class="form-group">
+                <label>رقم الهاتف المستلم</label>
+                <input id="withdrawPhone" placeholder="092XXXXXXX" />
+              </div>
+              <button class="btn btn-secondary" onclick="requestWithdrawal()">طلب سحب الأرباح</button>
+              <div id="withdrawStatus" class="status-msg"></div>
             </div>
-            <div class="quick-actions">
-              <button class="btn btn-primary" onclick="startDeposit()">تحويل وشحن (ليبيانا)</button>
-              <button class="btn btn-secondary" onclick="copyCode()">نسخ كود التحويل</button>
-              <button class="btn btn-secondary" onclick="refreshBalance()">تحديث الرصيد</button>
-            </div>
-            <p id="codeBox" style="margin-top:12px; color:#93c5fd; font-weight:700;"></p>
-            <div id="depositStatus" class="status-msg"></div>
           </div>
 
           <div class="card">
@@ -452,11 +482,11 @@
         </section>
 
         <section id="page-support" class="page-section">
-          <h2 style="margin-bottom:14px;">🎧 الدعم الفني</h2>
+          <h2 style="margin-bottom:14px;">🎧 الدعم الفني والبلاغات</h2>
           <div class="card" style="margin-bottom:16px;">
-            <div class="form-group"><label>الموضوع</label><input id="ticketSubject" placeholder="مثال: تأخر اعتماد شحن ليبيانا" /></div>
-            <div class="form-group"><label>تفاصيل المشكلة</label><textarea id="ticketMessage" rows="3" placeholder="اكتب التفاصيل هنا..."></textarea></div>
-            <button class="btn btn-primary" style="width:auto;" onclick="submitTicket()">إرسال التذكرة</button>
+            <div class="form-group"><label>الموضوع</label><input id="ticketSubject" placeholder="مثال: تأخر اعتماد شحن أو بلاغ غش" /></div>
+            <div class="form-group"><label>تفاصيل المشكلة / البلاغ</label><textarea id="ticketMessage" rows="3" placeholder="اكتب التفاصيل هنا..."></textarea></div>
+            <button class="btn btn-primary" style="width:auto;" onclick="submitTicket()">إرسال إلى لوحة الأدمن</button>
             <div id="ticketStatus" class="status-msg"></div>
           </div>
           <div class="card">
@@ -467,6 +497,8 @@
 
         <section id="page-admin" class="page-section">
           <h2 style="margin-bottom:14px;">🛡️ لوحة تحكم الأدمن</h2>
+          <div id="adminStatus" class="status-msg" style="margin-bottom:14px;"></div>
+
           <div class="grid-cards" style="margin-bottom:18px;">
             <div class="card">
               <h3>إضافة بطولة جديدة</h3>
@@ -485,7 +517,6 @@
               <div class="form-group"><label>Password</label><input id="admRoomPass" placeholder="ly2026" /></div>
               <div class="form-group"><label>رابط إعادة المباراة (اختياري)</label><input id="admReplayUrl" placeholder="https://youtube.com/..." /></div>
               <button class="btn btn-primary" onclick="adminCreateTournament()">إضافة البطولة</button>
-              <div id="adminStatus" class="status-msg"></div>
             </div>
 
             <div class="card">
@@ -498,11 +529,27 @@
             </div>
           </div>
 
-          <div class="card">
-            <h3>طلبات الشحن المعلّقة</h3>
+          <div class="card" style="margin-bottom:18px;">
+            <h3>⏳ طلبات الشحن المعلّقة</h3>
             <table>
-              <thead><tr><th>المستخدم</th><th>المبلغ</th><th>الحالة</th><th>إجراء</th></tr></thead>
-              <tbody id="adminDepositsBody"><tr><td colspan="4" style="color:var(--text-muted);">جاري التحميل...</td></tr></tbody>
+              <thead><tr><th>اللاعب</th><th>رقم الهاتف</th><th>المبلغ</th><th>الحالة</th><th>إجراء</th></tr></thead>
+              <tbody id="adminDepositsBody"><tr><td colspan="5" style="color:var(--text-muted);">جاري التحميل...</td></tr></tbody>
+            </table>
+          </div>
+
+          <div class="card" style="margin-bottom:18px;">
+            <h3>💸 طلبات سحب الأرباح المعلّقة</h3>
+            <table>
+              <thead><tr><th>اللاعب</th><th>رقم الهاتف المستلم</th><th>المبلغ</th><th>الحالة</th><th>إجراء</th></tr></thead>
+              <tbody id="adminWithdrawalsBody"><tr><td colspan="5" style="color:var(--text-muted);">جاري التحميل...</td></tr></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3>🎧 تذاكر الدعم الفني والبلاغات</h3>
+            <table>
+              <thead><tr><th>اللاعب</th><th>رقم الهاتف</th><th>الموضوع والتفاصيل</th><th>الحالة</th><th>إجراء</th></tr></thead>
+              <tbody id="adminTicketsBody"><tr><td colspan="5" style="color:var(--text-muted);">جاري التحميل...</td></tr></tbody>
             </table>
           </div>
         </section>
@@ -562,6 +609,7 @@
     let isRecoveringPassword = false;
     let activeModalTournamentId = null;
     let activeModalSlotName = null;
+    let pendingDepositAmount = null;
 
     function esc(str) {
       return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -579,6 +627,15 @@
       if (mode === 'solo') return 'سولو';
       if (mode === 'duo') return 'دو';
       return 'سكواد';
+    }
+
+    function renderBadges(p) {
+      const list = [];
+      if (p.playstyle) list.push(`<span class="badge badge-role">🎯 ${esc(p.playstyle)}</span>`);
+      if ((p.wins_total || 0) >= 1) list.push(`<span class="badge badge-open">🏆 بطل</span>`);
+      if ((p.tournaments_count || 0) >= 5) list.push(`<span class="badge badge-pending">🔥 مخضرم</span>`);
+      if ((p.teams_count || 0) >= 1) list.push(`<span class="badge badge-role">👑 قائد فريق</span>`);
+      return list.join(' ');
     }
 
     function toEmail(input) {
@@ -661,7 +718,7 @@
       if (pageId === 'teams') { loadTeams(); }
       if (pageId === 'ledger') { loadLedger(); }
       if (pageId === 'support') { loadTickets(); }
-      if (pageId === 'admin') { loadAdminDeposits(); }
+      if (pageId === 'admin') { loadAdminDeposits(); loadAdminWithdrawals(); loadAdminTickets(); }
     };
 
     function updateHeaderUser(user) {
@@ -681,6 +738,8 @@
       document.getElementById('appScreen').style.display = 'block';
       updateHeaderUser(user);
       document.getElementById('navAdmin').style.display = user.role === 'admin' ? 'flex' : 'none';
+      const wp = document.getElementById('withdrawPhone');
+      if (wp && user.phone) wp.value = user.phone;
       refreshBalance();
     }
 
@@ -803,11 +862,14 @@
           <div>
             <h3>${esc(p.username)}</h3>
             <p style="font-size:13px; color:var(--text-muted);">PUBG ID: ${esc(p.pubg_id || '-')} ${p.city ? '• ' + esc(p.city) : ''}</p>
+            <div style="margin-top:5px;">${renderBadges(p)}</div>
             <p style="font-size:13px; margin-top:6px;">${esc(p.bio || 'لا توجد سيرة ذاتية بعد.')}</p>
           </div>
         </div>
         <div class="stats-grid">
           <div class="stat-box"><strong>${p.tournaments_count || 0}</strong><span>بطولات</span></div>
+          <div class="stat-box"><strong style="color:var(--warning);">${p.wins_total || 0}</strong><span>فوز</span></div>
+          <div class="stat-box"><strong style="color:#f87171;">${p.kills_total || 0}</strong><span>قتلات</span></div>
           <div class="stat-box"><strong>${p.teams_count || 0}</strong><span>فرق أنشأها</span></div>
         </div>
         <h4 style="margin:12px 0 6px;">آخر المباريات</h4>
@@ -834,8 +896,11 @@
       const matches = data.matches || [];
       document.getElementById('profUsername').textContent = p.username || 'اللاعب';
       document.getElementById('profMeta').textContent = `PUBG ID: ${p.pubg_id || '-'}${p.city ? ' | ' + p.city : ''}`;
+      document.getElementById('profBadges').innerHTML = renderBadges(p);
       document.getElementById('profBioDisplay').textContent = p.bio || 'أضف سيرة ذاتية تعرّف بها عن نفسك وأسلوب لعبك.';
       document.getElementById('statTournaments').textContent = p.tournaments_count || 0;
+      document.getElementById('statWins').textContent = p.wins_total || 0;
+      document.getElementById('statKills').textContent = p.kills_total || 0;
       document.getElementById('statTeams').textContent = p.teams_count || 0;
 
       const av = document.getElementById('profAvatar');
@@ -846,6 +911,7 @@
       }
 
       document.getElementById('editPubgId').value = p.pubg_id || '';
+      document.getElementById('editPlaystyle').value = p.playstyle || '';
       document.getElementById('editCity').value = p.city || '';
       document.getElementById('editAvatarUrl').value = p.avatar_url || '';
       document.getElementById('editBio').value = p.bio || '';
@@ -868,13 +934,14 @@
 
     window.saveMyProfile = async function () {
       const pubg_id = document.getElementById('editPubgId').value.trim();
+      const playstyle = document.getElementById('editPlaystyle').value;
       const city = document.getElementById('editCity').value.trim();
       const avatar_url = document.getElementById('editAvatarUrl').value.trim();
       const bio = document.getElementById('editBio').value.trim();
 
       const { data, error } = await supabase
         .from('users')
-        .update({ pubg_id, city, avatar_url, bio })
+        .update({ pubg_id, playstyle, city, avatar_url, bio })
         .eq('id', currentUser.id)
         .select()
         .single();
@@ -897,7 +964,7 @@
       showMsg('profPassStatus', 'تم تحديث كلمة المرور بنجاح!', 'success');
     };
 
-    // ---------- المحفظة والسجل ----------
+    // ---------- المحفظة: فتح لوحة الاتصال + زر أرسلت المبلغ + السحب ----------
     window.copyCode = function () {
       const amount = Number(document.getElementById('amount').value || 3);
       const code = `*122*${TARGET_PHONE}*${amount}#`;
@@ -905,14 +972,36 @@
       document.getElementById('codeBox').textContent = `كود التحويل: ${code}`;
     };
 
-    window.startDeposit = async function () {
+    window.openLibyanaDialer = function () {
       const amount = Number(document.getElementById('amount').value);
       if (!amount || amount < 1 || amount > 50) return showMsg('depositStatus', 'أدخل مبلغاً بين 1 و 50 د.ل');
+      pendingDepositAmount = amount;
       copyCode();
+      document.getElementById('confirmSentBtn').style.display = 'inline-flex';
+      showMsg('depositStatus', 'جاري فتح لوحة الاتصال لإتمام التحويل... بعد الإرسال ارجع واضغط زر «أرسلت المبلغ».', 'success');
+      window.location.href = `tel:*122*${TARGET_PHONE}*${amount}%23`;
+    };
+
+    window.confirmDepositSent = async function () {
+      const amount = pendingDepositAmount || Number(document.getElementById('amount').value);
+      if (!amount || amount < 1 || amount > 50) return showMsg('depositStatus', 'أدخل مبلغاً صحيحاً');
       const { error } = await supabase.from('deposit_requests').insert({ user_id: currentUser.id, amount_lyd: amount, status: 'pending' });
       if (error) return showMsg('depositStatus', 'تعذر تسجيل الطلب: ' + error.message);
-      showMsg('depositStatus', 'تم تسجيل طلب الشحن كـ (معلق). سيتم اعتماد الرصيد بعد التحقق.', 'success');
+      document.getElementById('confirmSentBtn').style.display = 'none';
+      pendingDepositAmount = null;
+      showMsg('depositStatus', 'تم رفع طلب الشحن إلى لوحة الأدمن بنجاح. سيتم اعتماد الرصيد فور التحقق.', 'success');
       loadDepositHistory();
+    };
+
+    window.requestWithdrawal = async function () {
+      const amount = Number(document.getElementById('withdrawAmount').value);
+      const phone = document.getElementById('withdrawPhone').value.trim();
+      if (!amount || amount < 1) return showMsg('withdrawStatus', 'أدخل مبلغاً صحيحاً للسحب');
+      if (!phone) return showMsg('withdrawStatus', 'أدخل رقم الهاتف المستلم');
+      const { error } = await supabase.from('withdrawal_requests').insert({ user_id: currentUser.id, amount_lyd: amount, phone, status: 'pending' });
+      if (error) return showMsg('withdrawStatus', 'تعذر إرسال طلب السحب: ' + error.message);
+      document.getElementById('withdrawAmount').value = '';
+      showMsg('withdrawStatus', 'تم إرسال طلب السحب إلى لوحة الأدمن بنجاح.', 'success');
     };
 
     async function loadDepositHistory() {
@@ -1248,7 +1337,7 @@
       if (error) return showMsg('ticketStatus', 'خطأ: ' + error.message);
       document.getElementById('ticketSubject').value = '';
       document.getElementById('ticketMessage').value = '';
-      showMsg('ticketStatus', 'تم إرسال تذكرتك بنجاح', 'success');
+      showMsg('ticketStatus', 'تم إرسال التذكرة إلى لوحة الأدمن بنجاح', 'success');
       loadTickets();
     };
 
@@ -1260,6 +1349,7 @@
       el.innerHTML = data.map(t => `<div class="comment-item"><div class="comment-meta">${esc(t.subject)} • <span class="badge badge-pending">${esc(t.status)}</span></div><div>${esc(t.message)}</div></div>`).join('');
     }
 
+    // ---------- لوحة الأدمن: الاسم + الهاتف + PUBG ID + UUID ----------
     window.adminCreateTournament = async function () {
       const title = document.getElementById('admTitle').value.trim();
       const mode = document.getElementById('admMode').value;
@@ -1306,11 +1396,15 @@
 
     async function loadAdminDeposits() {
       const tbody = document.getElementById('adminDepositsBody');
-      const { data, error } = await supabase.from('deposit_requests').select('*').eq('status', 'pending').order('created_at', { ascending: false });
-      if (error || !data?.length) { tbody.innerHTML = '<tr><td colspan="4" style="color:var(--text-muted);">لا توجد طلبات معلّقة</td></tr>'; return; }
+      const { data, error } = await supabase.rpc('admin_get_pending_deposits');
+      if (error || !data?.length) { tbody.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted);">لا توجد طلبات معلّقة</td></tr>'; return; }
       tbody.innerHTML = data.map(r => `
         <tr>
-          <td>${esc(r.user_id.slice(0, 8))}...</td>
+          <td>
+            <strong>${esc(r.username || '-')}</strong>
+            <div style="font-size:11px; color:var(--text-muted);">PUBG: ${esc(r.pubg_id || '-')} | UUID: ${esc(String(r.user_id).slice(0, 8))}...</div>
+          </td>
+          <td><strong style="color:#93c5fd;">${esc(r.phone || '-')}</strong></td>
           <td><strong>${r.amount_lyd} د.ل</strong></td>
           <td><span class="badge badge-pending">معلق</span></td>
           <td style="display:flex; gap:6px;">
@@ -1324,9 +1418,69 @@
     window.decideDeposit = async function (id, status) {
       const { error } = await supabase.from('deposit_requests').update({ status }).eq('id', id);
       if (error) return showMsg('adminStatus', 'خطأ: ' + error.message);
-      showMsg('adminStatus', status === 'approved' ? 'تم اعتماد الطلب' : 'تم رفض الطلب', 'success');
+      showMsg('adminStatus', status === 'approved' ? 'تم اعتماد الطلب وإضافة الرصيد' : 'تم رفض الطلب', 'success');
       loadAdminDeposits();
       refreshBalance();
+    };
+
+    async function loadAdminWithdrawals() {
+      const tbody = document.getElementById('adminWithdrawalsBody');
+      const { data, error } = await supabase.rpc('admin_get_pending_withdrawals');
+      if (error || !data?.length) { tbody.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted);">لا توجد طلبات سحب معلّقة</td></tr>'; return; }
+      tbody.innerHTML = data.map(w => `
+        <tr>
+          <td>
+            <strong>${esc(w.username || '-')}</strong>
+            <div style="font-size:11px; color:var(--text-muted);">PUBG: ${esc(w.pubg_id || '-')} | UUID: ${esc(String(w.user_id).slice(0, 8))}...</div>
+          </td>
+          <td><strong style="color:#93c5fd;">${esc(w.phone || '-')}</strong></td>
+          <td><strong>${w.amount_lyd} د.ل</strong></td>
+          <td><span class="badge badge-pending">معلق</span></td>
+          <td style="display:flex; gap:6px;">
+            <button class="btn btn-primary btn-sm" onclick="decideWithdrawal('${w.id}', 'approved')">تم التحويل</button>
+            <button class="btn btn-secondary btn-sm" onclick="decideWithdrawal('${w.id}', 'rejected')">رفض</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    window.decideWithdrawal = async function (id, status) {
+      const { data, error } = await supabase.rpc('admin_decide_withdrawal', { p_id: id, p_status: status });
+      if (error) return showMsg('adminStatus', 'خطأ: ' + error.message);
+      if (data && data.ok === false) return showMsg('adminStatus', data.error || 'تعذر تنفيذ السحب');
+      showMsg('adminStatus', status === 'approved' ? 'تم اعتماد السحب وخصم الرصيد' : 'تم رفض طلب السحب', 'success');
+      loadAdminWithdrawals();
+      refreshBalance();
+    };
+
+    async function loadAdminTickets() {
+      const tbody = document.getElementById('adminTicketsBody');
+      const { data, error } = await supabase.rpc('admin_get_open_tickets');
+      if (error || !data?.length) { tbody.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted);">لا توجد تذاكر أو بلاغات</td></tr>'; return; }
+      tbody.innerHTML = data.map(t => `
+        <tr>
+          <td>
+            <strong>${esc(t.username || '-')}</strong>
+            <div style="font-size:11px; color:var(--text-muted);">PUBG: ${esc(t.pubg_id || '-')}</div>
+          </td>
+          <td><strong style="color:#93c5fd;">${esc(t.phone || '-')}</strong></td>
+          <td>
+            <strong>${esc(t.subject)}</strong>
+            <div style="font-size:12px; color:var(--text-muted);">${esc(t.message)}</div>
+          </td>
+          <td><span class="badge ${t.status === 'closed' ? 'badge-open' : 'badge-pending'}">${esc(t.status)}</span></td>
+          <td>
+            ${t.status !== 'closed' ? `<button class="btn btn-secondary btn-sm" onclick="closeAdminTicket('${t.id}')">إغلاق</button>` : '-'}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    window.closeAdminTicket = async function (id) {
+      const { error } = await supabase.from('support_tickets').update({ status: 'closed' }).eq('id', id);
+      if (error) return showMsg('adminStatus', 'خطأ: ' + error.message);
+      showMsg('adminStatus', 'تم إغلاق التذكرة بنجاح', 'success');
+      loadAdminTickets();
     };
   </script>
 </body>
