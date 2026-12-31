@@ -1,1678 +1,1084 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>PUBG LY | منصة بطولات ببجي - ليبيا</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PUBG LY — منصة البطولات</title>
   <style>
     :root {
-      --bg-main: #090b10;
-      --bg-card: #121620;
-      --bg-card-hover: #181d2b;
-      --border: #22293a;
-      --accent: #ff5722;
-      --accent-hover: #ff7043;
-      --accent-glow: rgba(255, 87, 34, 0.25);
-      --text-main: #f3f4f6;
-      --text-muted: #9ca3af;
-      --success: #10b981;
-      --warning: #f59e0b;
+      --bg-main: #0b0f17;
+      --bg-card: #131a26;
+      --bg-soft: #1a2333;
+      --border: #27344a;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-2: #3b82f6;
+      --ok: #10b981;
       --danger: #ef4444;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', system-ui, sans-serif; }
-    body { background: var(--bg-main); color: var(--text-main); min-height: 100vh; overflow-x: hidden; }
-
-    #authScreen {
-      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
-      background: radial-gradient(circle at top right, rgba(255,87,34,.14), transparent 40%), var(--bg-main);
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top right, #182235, var(--bg-main) 55%);
+      color: var(--text-main);
+      min-height: 100vh;
     }
-    .auth-box {
-      width: 100%; max-width: 440px; background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 20px; padding: 30px 26px; box-shadow: 0 20px 50px rgba(0,0,0,.6);
-    }
-    .brand-logo { text-align: center; margin-bottom: 22px; }
-    .brand-logo h1 { font-size: 28px; font-weight: 800; }
-    .brand-logo h1 span { color: var(--accent); }
-    .brand-logo p { color: var(--text-muted); font-size: 14px; margin-top: 4px; }
-
-    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg-main); padding: 5px; border-radius: 12px; margin-bottom: 20px; border: 1px solid var(--border); }
-    .auth-tab { padding: 10px; text-align: center; border-radius: 9px; cursor: pointer; font-weight: 700; font-size: 14px; color: var(--text-muted); }
-    .auth-tab.active { background: var(--accent); color: #fff; }
-
-    .form-group { margin-bottom: 13px; }
-    .form-group label { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 5px; font-weight: 600; }
-    input, textarea, select {
-      width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--bg-main); color: var(--text-main); font-size: 14px; outline: none;
-    }
-    input:focus, textarea:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
-
+    .hidden { display: none !important; }
     .btn {
-      width: 100%; padding: 11px 16px; border-radius: 10px; border: none; font-size: 14px; font-weight: 700;
-      cursor: pointer; transition: .2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text-main);
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: .15s ease;
     }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-secondary { background: #1f2937; color: var(--text-main); border: 1px solid var(--border); }
-    .btn-success { background: rgba(16,185,129,.16); color: var(--success); border: 1px solid rgba(16,185,129,.4); cursor: default; }
-    .btn-sm { width: auto; padding: 6px 12px; font-size: 12px; }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #111827; border-color: var(--accent); font-weight: 700; }
+    .btn-ok { background: var(--ok); color: #06281e; border-color: var(--ok); font-weight: 700; }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .muted { color: var(--text-muted); font-size: 13px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .badge { padding: 3px 9px; border-radius: 999px; font-size: 12px; background: var(--bg-soft); border: 1px solid var(--border); }
 
-    .status-msg { margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 13px; text-align: center; display: none; }
-    .status-msg.error { display: block; background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.35); color: #fca5a5; }
-    .status-msg.success { display: block; background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.35); color: #6ee7b7; }
+    /* Auth */
+    .auth-wrap { max-width: 420px; margin: 48px auto; padding: 16px; }
 
-    #appScreen { display: none; min-height: 100vh; }
-    .layout { display: flex; min-height: 100vh; }
+    /* App Layout */
+    .app-shell { display: flex; min-height: 100vh; }
     .sidebar {
-      width: 245px; background: var(--bg-card); border-left: 1px solid var(--border); padding: 18px 12px;
-      display: flex; flex-direction: column; position: fixed; top: 0; right: 0; bottom: 0; z-index: 60;
-      transition: transform .25s ease;
+      width: 250px;
+      background: var(--bg-card);
+      border-left: 1px solid var(--border);
+      padding: 16px;
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      transition: transform .22s ease;
     }
-    .sidebar-brand { font-size: 22px; font-weight: 800; padding: 6px 12px 18px; border-bottom: 1px solid var(--border); margin-bottom: 14px; display:flex; align-items:center; justify-content:space-between; }
+    .sidebar-brand {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 20px; font-weight: 800; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 6px;
+    }
     .sidebar-brand span { color: var(--accent); }
     .nav-item {
-      padding: 11px 13px; border-radius: 10px; color: var(--text-muted); font-weight: 700; font-size: 14px;
-      cursor: pointer; display: flex; align-items: center; gap: 10px; margin-bottom: 5px;
+      padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: 14px;
+      display: flex; align-items: center; justify-content: space-between;
     }
-    .nav-item:hover { background: var(--bg-card-hover); color: var(--text-main); }
-    .nav-item.active { background: rgba(255,87,34,.14); color: var(--accent); border: 1px solid rgba(255,87,34,.3); }
-
-    .mobile-menu-btn {
-      display: none; background: var(--bg-main); border: 1px solid var(--border); color: var(--text-main);
-      width: 40px; height: 40px; border-radius: 10px; font-size: 20px; cursor: pointer; align-items: center; justify-content: center;
-    }
-    .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 50; }
-    .sidebar-backdrop.show { display: block; }
-
-    .main-content { flex: 1; margin-right: 245px; padding: 20px 26px; max-width: 1220px; }
+    .nav-item:hover { background: var(--bg-soft); }
+    .nav-item.active { background: rgba(245, 158, 11, .16); color: var(--accent); border: 1px solid rgba(245, 158, 11, .35); }
+    .main-wrap { flex: 1; margin-right: 250px; padding: 18px; width: calc(100% - 250px); }
     .topbar {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 20px; margin-bottom: 22px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; margin-bottom: 16px;
     }
-    .user-chip { display: flex; align-items: center; gap: 12px; cursor: pointer; }
-    .avatar {
-      width: 42px; height: 42px; border-radius: 12px;
-      background: linear-gradient(135deg, var(--accent), #7c3aed);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 18px; overflow: hidden; flex-shrink: 0; color: #fff;
+    .mobile-menu-btn {
+      display: none; width: 38px; height: 38px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg-soft); color: var(--text-main);
+      font-size: 18px; cursor: pointer; align-items: center; justify-content: center;
     }
-    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .avatar-sm { width: 26px; height: 26px; border-radius: 7px; font-size: 12px; }
-    .avatar-lg { width: 76px; height: 76px; border-radius: 18px; font-size: 30px; cursor: pointer; position: relative; border: 2px solid var(--accent); }
-
-    .balance-pill { display: flex; align-items: center; gap: 10px; background: var(--bg-main); border: 1px solid var(--border); padding: 8px 16px; border-radius: 12px; }
-    .balance-pill strong { color: var(--success); font-size: 18px; }
-
+    .sidebar-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,.65); z-index: 80;
+    }
+    .sidebar-backdrop.show { display: block; }
     .page-section { display: none; }
     .page-section.active { display: block; }
 
-    .hero-banner {
-      background: linear-gradient(90deg, rgba(9,11,16,.92), rgba(255,87,34,.22)), var(--bg-card);
-      border: 1px solid var(--border); border-radius: 18px; padding: 26px; margin-bottom: 20px;
+    /* Toast */
+    .toast-box { position: fixed; bottom: 18px; left: 18px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
+    .toast { background: #1e293b; border: 1px solid var(--border); padding: 10px 14px; border-radius: 10px; font-size: 13px; }
+    .toast.ok { border-color: var(--ok); }
+    .toast.err { border-color: var(--danger); }
+
+    /* Avatars & Messages */
+    .avatar-sq {
+      width: 36px; height: 36px; border-radius: 9px; object-fit: cover;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0b0f17; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; cursor: pointer;
     }
-    .quick-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-    .quick-actions .btn { width: auto; min-width: 155px; }
+    .avatar-lg { width: 84px; height: 84px; border-radius: 16px; font-size: 30px; }
+    .msg-layout { display: grid; grid-template-columns: 270px 1fr; gap: 14px; }
+    .msg-thread { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 10px; background: var(--bg-main); border-radius: 10px; }
+    .msg-bubble { padding: 8px 12px; border-radius: 10px; background: var(--bg-soft); max-width: 82%; font-size: 13px; }
+    .msg-bubble.me { background: rgba(245, 158, 11, .2); align-self: flex-start; }
 
-    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
-    .stat-box { background: var(--bg-main); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; }
-    .stat-box strong { display: block; font-size: 24px; color: var(--accent); margin-bottom: 2px; }
-    .stat-box span { font-size: 12px; color: var(--text-muted); }
-
-    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; }
-    .badge-open { background: rgba(16,185,129,.15); color: var(--success); }
-    .badge-pending { background: rgba(245,158,11,.15); color: var(--warning); }
-    .badge-rejected { background: rgba(239,68,68,.15); color: var(--danger); }
-    .badge-role { background: rgba(124,58,237,.18); color: #c4b5fd; margin-left: 4px; }
-
-    .sub-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .sub-tab { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-muted); font-weight: 700; font-size: 13px; cursor: pointer; }
-    .sub-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-
-    .room-creds { margin-top: 10px; padding: 10px 12px; background: var(--bg-main); border: 1px dashed var(--success); border-radius: 10px; font-size: 13px; color: #a7f3d0; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; min-width: 520px; }
-    th, td { padding: 11px 10px; text-align: right; border-bottom: 1px solid var(--border); font-size: 13px; }
-    th { color: var(--text-muted); font-weight: 600; }
-
-    .comment-item { padding: 10px 12px; border-radius: 10px; background: var(--bg-main); border: 1px solid var(--border); margin-bottom: 8px; }
-    .comment-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
-
-    .search-bar { display: flex; gap: 8px; margin-bottom: 14px; }
-    .player-row {
-      display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 8px;
-      cursor: pointer; transition: .15s;
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,.72); z-index: 150;
+      display: flex; align-items: center; justify-content: center; padding: 14px;
     }
-    .player-row:hover { background: rgba(255,255,255,.06); }
-
-    .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,.78); z-index: 100;
-      display: none; align-items: center; justify-content: center; padding: 16px;
+    .modal-card {
+      width: 100%; max-width: 680px; max-height: 88vh; overflow-y: auto;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 18px;
     }
-    .modal-box {
-      width: 100%; max-width: 820px; max-height: 88vh; overflow-y: auto;
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 22px;
-    }
-    .slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 10px; margin-top: 14px; }
-    .slot-card { background: var(--bg-main); border: 1px solid var(--border); border-radius: 12px; padding: 11px; }
-    .slot-card.mine { border-color: var(--success); }
-    .slot-player { font-size: 12px; color: var(--text-muted); margin-top: 5px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
-    .slot-player:hover { color: var(--text-main); }
 
-    .chat-box {
-      background: var(--bg-main); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; height: 280px; overflow-y: auto; margin-bottom: 10px;
-    }
-    .chat-msg { margin-bottom: 10px; padding: 8px 10px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border); }
-    .chat-msg.mine { border-color: rgba(255,87,34,.45); background: rgba(255,87,34,.08); }
-
-    .messages-layout { display: grid; grid-template-columns: 260px 1fr; gap: 14px; }
-    @media (max-width: 820px) {
-      .messages-layout { grid-template-columns: 1fr; }
+    @media (max-width: 860px) {
       .mobile-menu-btn { display: inline-flex; }
-      .sidebar {
-        transform: translateX(100%);
-        width: 260px;
-        box-shadow: -10px 0 30px rgba(0,0,0,.6);
-      }
+      .sidebar { transform: translateX(100%); }
       .sidebar.open { transform: translateX(0); }
-      .main-content { margin-right: 0; padding: 14px; }
+      .main-wrap { margin-right: 0; width: 100%; padding: 12px; }
+      .msg-layout { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
+  <div id="toastBox" class="toast-box"></div>
 
-  <div id="authScreen">
-    <div class="auth-box">
-      <div class="brand-logo">
-        <h1>PUBG <span>LY</span></h1>
-        <p>منصة بطولات ببجي موبايل الليبية</p>
+  <!-- Auth Screen -->
+  <div id="authScreen" class="auth-wrap">
+    <div class="card">
+      <h2 style="margin-top:0">PUBG <span style="color:var(--accent)">LY</span></h2>
+      <p class="muted">تسجيل الدخول أو إنشاء حساب جديد</p>
+      <div class="row" style="margin-bottom:12px">
+        <button type="button" class="btn btn-primary" id="tabLoginBtn" onclick="switchAuthTab('login')">دخول</button>
+        <button type="button" class="btn" id="tabSignupBtn" onclick="switchAuthTab('signup')">حساب جديد</button>
       </div>
-
-      <div id="authTabsBox" class="auth-tabs">
-        <div class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">تسجيل الدخول</div>
-        <div class="auth-tab" id="tabSignup" onclick="switchAuthTab('signup')">إنشاء حساب</div>
-      </div>
-
       <div id="loginForm">
-        <div class="form-group">
-          <label>اسم المستخدم أو البريد الإلكتروني</label>
-          <input id="loginUsername" placeholder="مثال: ahmed_ly أو email@gmail.com" />
-        </div>
-        <div class="form-group">
-          <label>كلمة المرور</label>
-          <input id="loginPassword" type="password" placeholder="••••••••" />
-        </div>
-        <button class="btn btn-primary" onclick="handleLogin()">دخول إلى المنصة</button>
-        <div style="text-align:center; margin-top:12px;">
-          <a href="#" onclick="handleForgotPassword(event)" style="color:var(--accent); font-size:13px; text-decoration:none; font-weight:700;">نسيت كلمة المرور؟</a>
-        </div>
+        <label class="muted">اسم المستخدم أو البريد الإلكتروني</label>
+        <input id="loginIdentifier" placeholder="username أو email@example.com" style="margin-bottom:10px" />
+        <label class="muted">كلمة المرور</label>
+        <input id="loginPassword" type="password" placeholder="••••••••" style="margin-bottom:12px" />
+        <button type="button" class="btn btn-primary" style="width:100%" onclick="handleLogin()">تسجيل الدخول</button>
       </div>
-
-      <div id="signupForm" style="display:none;">
-        <div class="form-group">
-          <label>اسم المستخدم</label>
-          <input id="signupUsername" placeholder="مثال: ahmed_ly" />
-        </div>
-        <div class="form-group">
-          <label>البريد الإلكتروني (Gmail)</label>
-          <input id="signupEmail" type="email" autocomplete="email" placeholder="example@gmail.com" />
-        </div>
-        <div class="form-group">
-          <label>معرف اللاعب (PUBG ID)</label>
-          <input id="signupPubgId" placeholder="مثال: 5123456789" />
-        </div>
-        <div class="form-group">
-          <label>رقم الهاتف (ليبيانا)</label>
-          <input id="signupPhone" placeholder="092XXXXXXX" />
-        </div>
-        <div class="form-group">
-          <label>كلمة المرور</label>
-          <input id="signupPassword" type="password" placeholder="6 أحرف أو أكثر" />
-        </div>
-        <button class="btn btn-primary" onclick="handleSignup()">إنشاء الحساب</button>
+      <div id="signupForm" class="hidden">
+        <label class="muted">اسم المستخدم</label>
+        <input id="signupUsername" placeholder="player_ly" style="margin-bottom:8px" />
+        <label class="muted">البريد الإلكتروني</label>
+        <input id="signupEmail" type="email" placeholder="you@example.com" style="margin-bottom:8px" />
+        <label class="muted">رقم الهاتف</label>
+        <input id="signupPhone" placeholder="092xxxxxxx" style="margin-bottom:8px" />
+        <label class="muted">PUBG ID</label>
+        <input id="signupPubgId" placeholder="5123456789" style="margin-bottom:10px" />
+        <label class="muted">كلمة المرور</label>
+        <input id="signupPassword" type="password" placeholder="••••••••" style="margin-bottom:12px" />
+        <button type="button" class="btn btn-ok" style="width:100%" onclick="handleSignup()">إنشاء الحساب</button>
       </div>
-
-      <div id="recoveryForm" style="display:none;">
-        <div class="form-group">
-          <label>كلمة المرور الجديدة</label>
-          <input id="newPasswordInput" type="password" placeholder="6 أحرف أو أكثر" />
-        </div>
-        <div class="form-group">
-          <label>تأكيد كلمة المرور الجديدة</label>
-          <input id="confirmPasswordInput" type="password" placeholder="أعد كتابة كلمة المرور" />
-        </div>
-        <button class="btn btn-primary" onclick="handleUpdatePassword()">حفظ كلمة المرور الجديدة</button>
-        <div style="text-align:center; margin-top:12px;">
-          <a href="#" onclick="cancelRecovery(event)" style="color:var(--text-muted); font-size:13px; text-decoration:none;">العودة لتسجيل الدخول</a>
-        </div>
-      </div>
-
-      <div id="authStatus" class="status-msg"></div>
     </div>
   </div>
 
-  <div id="appScreen">
+  <!-- App Shell -->
+  <div id="appShell" class="app-shell hidden">
     <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleMobileSidebar(false)"></div>
-    <div class="layout">
-      <aside class="sidebar" id="mainSidebar">
-        <div class="sidebar-brand">
-          <div>PUBG <span>LY</span></div>
-          <button class="mobile-menu-btn" onclick="toggleMobileSidebar(false)" aria-label="إغلاق">✕</button>
+
+    <aside id="mainSidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div>PUBG <span>LY</span></div>
+        <button type="button" class="mobile-menu-btn" style="display:inline-flex" onclick="toggleMobileSidebar(false)" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="nav-item active" data-page="home" onclick="showPage('home', this)">🏠 الرئيسية</div>
+      <div class="nav-item" data-page="tournaments" onclick="showPage('tournaments', this)">🏆 البطولات</div>
+      <div class="nav-item" data-page="teams" onclick="showPage('teams', this)">🛡️ الفرق</div>
+      <div class="nav-item" data-page="leaderboard" onclick="showPage('leaderboard', this)">📊 الترتيب والنتائج</div>
+      <div class="nav-item" data-page="wallet" onclick="showPage('wallet', this)">💰 المحفظة</div>
+      <div class="nav-item" data-page="messages" onclick="showPage('messages', this)">
+        <span>💬 الرسائل والأصدقاء</span>
+        <span id="notifBadge" class="badge hidden">0</span>
+      </div>
+      <div class="nav-item" data-page="profile" onclick="showPage('profile', this)">👤 الملف الشخصي</div>
+      <div class="nav-item" data-page="support" onclick="showPage('support', this)">🎧 الدعم الفني</div>
+      <div class="nav-item hidden" id="navAdmin" data-page="admin" onclick="showPage('admin', this)">⚙️ لوحة الأدمن</div>
+      <div style="margin-top:auto; padding-top:12px">
+        <button type="button" class="btn btn-danger" style="width:100%" onclick="handleLogout()">تسجيل الخروج</button>
+      </div>
+    </aside>
+
+    <main class="main-wrap">
+      <div class="topbar">
+        <div class="row">
+          <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="القائمة">☰</button>
+          <div id="topAvatar" class="avatar-sq" onclick="showPage('profile')">P</div>
+          <div>
+            <div id="topUsername" style="font-weight:700">لاعب</div>
+            <div id="topMeta" class="muted">ID: -</div>
+          </div>
         </div>
-        <div class="nav-item active" onclick="showPage('home', this)">🏠 الرئيسية</div>
-        <div class="nav-item" onclick="showPage('tournaments', this)">🏆 البطولات</div>
-        <div class="nav-item" onclick="showPage('messages', this)">💬 الرسائل والدردشة</div>
-        <div class="nav-item" onclick="showPage('profile', this)">👤 الملف الشخصي</div>
-        <div class="nav-item" onclick="showPage('leaderboard', this)">📊 الترتيب والنتائج</div>
-        <div class="nav-item" onclick="showPage('teams', this)">👥 الفرق</div>
-        <div class="nav-item" onclick="showPage('wallet', this)">💳 محفظتي</div>
-        <div class="nav-item" onclick="showPage('ledger', this)">🧾 سجل الخصومات</div>
-        <div class="nav-item" onclick="showPage('support', this)">🎧 الدعم الفني</div>
-        <div class="nav-item" id="navAdmin" style="display:none;" onclick="showPage('admin', this)">🛡️ لوحة الأدمن</div>
-        <div class="nav-item" style="margin-top:auto; color:#fca5a5;" onclick="handleLogout()">🚪 تسجيل الخروج</div>
-      </aside>
-
-      <main class="main-content">
-        <header class="topbar">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <button class="mobile-menu-btn" onclick="toggleMobileSidebar(true)" aria-label="القائمة">☰</button>
-            <div class="user-chip" onclick="showPage('profile')" title="فتح الملف الشخصي">
-              <div class="avatar" id="userAvatar">P</div>
-              <div>
-                <div style="font-weight:800; font-size:15px;" id="headerUsername">اللاعب</div>
-                <div style="font-size:12px; color:var(--text-muted);" id="headerMeta">ID: - | الدور: -</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="balance-pill">
-            <span style="font-size:13px; color:var(--text-muted);">الرصيد الحالي:</span>
-            <strong id="headerBalance">0</strong>
-            <span style="font-size:13px; color:var(--text-muted);">د.ل</span>
-            <button class="btn btn-primary btn-sm" onclick="showPage('wallet')">+ شحن</button>
-          </div>
-        </header>
-
-        <section id="page-home" class="page-section active">
-          <div class="hero-banner">
-            <h2>أهلاً بك في ساحة البطولات الليبية 🔥</h2>
-            <p>شارك في البطولات، اختر سكوادك، دردش مع فريقك وأصدقائك، وتابع ملفك الشخصي ونتائجك بوضوح.</p>
-            <div class="quick-actions">
-              <button class="btn btn-primary" onclick="showPage('tournaments')">🏆 البطولات والانضمام</button>
-              <button class="btn btn-secondary" onclick="showPage('messages')">💬 الرسائل والدردشة</button>
-              <button class="btn btn-secondary" onclick="showPage('profile')">👤 الملف الشخصي</button>
-              <button class="btn btn-secondary" onclick="showPage('wallet')">💳 شحن المحفظة</button>
-            </div>
-          </div>
-        </section>
-
-        <section id="page-tournaments" class="page-section">
-          <h2 style="margin-bottom:12px;">🏆 البطولات والرومات المتاحة</h2>
-
-          <div class="card" style="margin-bottom:16px;">
-            <div style="font-size:13px; font-weight:700; margin-bottom:8px;">🔎 البحث عن لاعب (بالـ PUBG ID أو اسم المستخدم)</div>
-            <div class="search-bar" style="margin-bottom:0;">
-              <input id="playerSearchInput" placeholder="اكتب ID اللاعب أو اسمه..." onkeydown="if(event.key==='Enter') searchPlayers()" />
-              <button class="btn btn-primary btn-sm" style="min-width:90px;" onclick="searchPlayers()">بحث</button>
-            </div>
-            <div id="playerSearchResults" style="margin-top:10px;"></div>
-          </div>
-
-          <div id="roomsStatus" class="status-msg" style="margin-bottom:14px;"></div>
-          <div id="roomsGrid" class="grid-cards" style="margin-bottom:22px;">
-            <div class="card">جاري تحميل البطولات...</div>
-          </div>
-
-          <div class="card">
-            <h3>💬 تعليقات البطولات</h3>
-            <div class="form-group" style="margin-top:10px;">
-              <textarea id="commentBody" rows="2" placeholder="اكتب سؤالك أو تعليقك حول البطولات..."></textarea>
-            </div>
-            <button class="btn btn-secondary" style="width:auto;" onclick="addComment()">إرسال التعليق</button>
-            <div id="commentsList" style="margin-top:14px;"></div>
-          </div>
-        </section>
-
-        <!-- صفحة الرسائل والدردشة الخاصة + طلبات الصداقة -->
-        <section id="page-messages" class="page-section">
-          <h2 style="margin-bottom:14px;">💬 الرسائل والدردشة الخاصة</h2>
-          <div class="messages-layout">
-            <div class="card">
-              <h4 style="margin-bottom:10px;">المحادثات والأصدقاء</h4>
-              <div id="dmContactsList" style="display:flex; flex-direction:column; gap:6px;">
-                <p style="font-size:12px; color:var(--text-muted);">جاري التحميل...</p>
-              </div>
-              <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;">
-              <h4 style="margin-bottom:8px;">طلبات الصداقة الواردة</h4>
-              <div id="friendRequestsBox"><p style="font-size:12px; color:var(--text-muted);">لا توجد طلبات</p></div>
-            </div>
-            <div class="card">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                <h3 id="dmActiveName">اختر محادثة للبدء</h3>
-              </div>
-              <div id="dmMessagesBox" class="chat-box">
-                <p style="color:var(--text-muted); font-size:13px;">هنا تظهر رسائلك الخاصة مع أصدقائك وردود الإدارة والدعم الفني.</p>
-              </div>
-              <div style="display:flex; gap:8px;">
-                <input id="dmInput" placeholder="اكتب رسالتك..." onkeydown="if(event.key==='Enter') sendDirectMessage()" />
-                <button class="btn btn-primary btn-sm" style="min-width:90px;" onclick="sendDirectMessage()">إرسال</button>
-              </div>
-              <div id="dmStatus" class="status-msg"></div>
-            </div>
-          </div>
-        </section>
-
-        <section id="page-profile" class="page-section">
-          <h2 style="margin-bottom:14px;">👤 ملفي الشخصي</h2>
-          <div class="card" style="margin-bottom:16px;">
-            <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
-              <div class="avatar avatar-lg" id="profAvatar" onclick="document.getElementById('avatarFileInput').click()" title="اضغط لتغيير الصورة من المعرض">P</div>
-              <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" onchange="handleAvatarFileChange(event)" />
-              <div style="flex:1; min-width:200px;">
-                <h3 id="profUsername" style="font-size:22px;">اللاعب</h3>
-                <p id="profMeta" style="color:var(--text-muted); font-size:13px; margin-top:2px;">PUBG ID: -</p>
-                <p style="font-size:11px; color:#93c5fd; margin-top:2px;">💡 اضغط على صورتك لاختيار صورة من المعرض</p>
-                <div id="profBadges" style="margin-top:6px;"></div>
-                <p id="profBioDisplay" style="margin-top:8px; font-size:14px; color:#d1d5db;"></p>
-              </div>
-            </div>
-
-            <div class="stats-grid">
-              <div class="stat-box"><strong id="statTournaments">0</strong><span>البطولات المشارك فيها</span></div>
-              <div class="stat-box"><strong id="statWins" style="color:var(--warning);">0</strong><span>مرات الفوز</span></div>
-              <div class="stat-box"><strong id="statKills" style="color:#f87171;">0</strong><span>إجمالي القتلات</span></div>
-              <div class="stat-box"><strong id="statTeams">0</strong><span>الفرق التي أنشأتها</span></div>
-              <div class="stat-box"><strong id="statBalance" style="color:var(--success);">0</strong><span>الرصيد الحالي (د.ل)</span></div>
-            </div>
-          </div>
-
-          <div class="grid-cards" style="margin-bottom:16px;">
-            <div class="card">
-              <h3>✏️ تعديل بيانات الملف الشخصي</h3>
-              <div class="form-group" style="margin-top:10px;">
-                <label>معرف اللاعب (PUBG ID)</label>
-                <input id="editPubgId" placeholder="5123456789" />
-              </div>
-              <div class="form-group">
-                <label>رقم الهاتف</label>
-                <input id="editPhone" placeholder="092XXXXXXX" />
-              </div>
-              <div class="form-group">
-                <label>البريد الإلكتروني</label>
-                <input id="editEmail" type="email" placeholder="example@gmail.com" />
-              </div>
-              <div class="form-group">
-                <label>دور اللعب المفضل (Playstyle)</label>
-                <select id="editPlaystyle">
-                  <option value="">اختر دورك</option>
-                  <option value="IGL - قائد فريق">IGL - قائد فريق</option>
-                  <option value="Assaulter - هجوم">Assaulter - هجوم</option>
-                  <option value="Sniper - قناص">Sniper - قناص</option>
-                  <option value="Support - دعم">Support - دعم</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label>المدينة</label>
-                <input id="editCity" placeholder="مثال: طرابلس / بنغازي" />
-              </div>
-              <div class="form-group">
-                <label>السيرة الذاتية (Bio)</label>
-                <textarea id="editBio" rows="2" placeholder="مثال: لاعب سكواد متفرغ يومياً"></textarea>
-              </div>
-              <button class="btn btn-primary" onclick="saveMyProfile()">حفظ التعديلات</button>
-              <div id="profileStatus" class="status-msg"></div>
-            </div>
-
-            <div class="card">
-              <h3>🔐 تغيير كلمة المرور</h3>
-              <div class="form-group" style="margin-top:10px;">
-                <label>كلمة المرور الجديدة</label>
-                <input id="profNewPass" type="password" placeholder="6 أحرف أو أكثر" />
-              </div>
-              <div class="form-group">
-                <label>تأكيد كلمة المرور</label>
-                <input id="profConfirmPass" type="password" placeholder="أعد كتابة كلمة المرور" />
-              </div>
-              <button class="btn btn-secondary" onclick="changePasswordInProfile()">تحديث كلمة المرور</button>
-              <div id="profPassStatus" class="status-msg"></div>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3>🎮 سجل مبارياتي والبطولات</h3>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>البطولة</th><th>النمط</th><th>الفريق</th><th>التاريخ</th><th>الإعادة</th></tr></thead>
-                <tbody id="myMatchesBody"><tr><td colspan="5" style="color:var(--text-muted);">جاري التحميل...</td></tr></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <section id="page-leaderboard" class="page-section">
-          <h2 style="margin-bottom:12px;">📊 لوحة الترتيب والنتائج</h2>
-          <div class="sub-tabs">
-            <div class="sub-tab active" onclick="switchLbTab('squad', this)">ترتيب الفرق</div>
-            <div class="sub-tab" onclick="switchLbTab('solo', this)">ترتيب السولو</div>
-            <div class="sub-tab" onclick="switchLbTab('kills', this)">أكثر القتلى (MVP)</div>
-            <div class="sub-tab" onclick="switchLbTab('mine', this)">ترتيبي الخاص</div>
-          </div>
-          <div class="card table-wrap">
-            <table>
-              <thead>
-                <tr><th>#</th><th>الاسم / الفريق</th><th>المركز</th><th>القتلات</th><th>النقاط</th><th>الجائزة</th></tr>
-              </thead>
-              <tbody id="leaderboardBody"><tr><td colspan="6" style="color:var(--text-muted);">جاري التحميل...</td></tr></tbody>
-            </table>
-          </div>
-        </section>
-
-        <section id="page-teams" class="page-section">
-          <h2 style="margin-bottom:14px;">👥 إنشاء وإدارة الفرق (السكواد)</h2>
-          <div class="card" style="margin-bottom:16px;">
-            <div class="form-group"><label>اسم الفريق</label><input id="teamName" placeholder="مثال: Tripoli Hawks" /></div>
-            <div class="form-group"><label>أسماء أو ID الأعضاء (اختياري)</label><input id="teamMembers" placeholder="يمكنك تركه فارغاً وإضافتهم لاحقاً" /></div>
-            <button class="btn btn-primary" style="width:auto;" onclick="createTeam()">حفظ الفريق</button>
-            <div id="teamStatus" class="status-msg"></div>
-          </div>
-          <div id="teamsGrid" class="grid-cards"></div>
-        </section>
-
-        <section id="page-wallet" class="page-section">
-          <h2 style="margin-bottom:14px;">💳 محفظتي (شحن وسحب)</h2>
-          <div class="grid-cards" style="margin-bottom:18px;">
-            <div class="card">
-              <p style="color:var(--text-muted); font-size:14px;">الرصيد المتاح حالياً</p>
-              <div style="font-size:32px; font-weight:800; color:var(--success); margin:6px 0 14px;">
-                <span id="walletBalance">0</span> د.ل
-              </div>
-              <div class="form-group">
-                <label>مبلغ الشحن (بالدينار الليبي)</label>
-                <input id="amount" type="number" min="1" max="50" value="3" />
-              </div>
-              <div class="quick-actions">
-                <button class="btn btn-primary" onclick="openLibyanaDialer()">📞 تحويل وشحن (ليبيانا)</button>
-                <button class="btn btn-secondary" onclick="copyCode()">نسخ الكود</button>
-              </div>
-              <p id="codeBox" style="margin-top:12px; color:#93c5fd; font-weight:700;"></p>
-              <button id="confirmSentBtn" class="btn btn-success" style="margin-top:10px; display:none; cursor:pointer;" onclick="confirmDepositSent()">✅ أرسلت المبلغ (ارفع الطلب للأدمن)</button>
-              <div id="depositStatus" class="status-msg"></div>
-            </div>
-
-            <div class="card">
-              <h3>💸 سحب الأرباح</h3>
-              <div class="form-group" style="margin-top:10px;">
-                <label>طريقة السحب</label>
-                <select id="withdrawMethod">
-                  <option value="libyana">رصيد ليبيانا</option>
-                  <option value="uc">شدات PUBG (UC)</option>
-                  <option value="usdt">USDT</option>
-                  <option value="cash">كاش</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label>المبلغ المراد سحبه (د.ل)</label>
-                <input id="withdrawAmount" type="number" min="1" placeholder="مثال: 10" />
-              </div>
-              <div class="form-group">
-                <label>رقم الهاتف / المحفظة / PUBG ID</label>
-                <input id="withdrawPhone" placeholder="092XXXXXXX أو عنوان المحفظة" />
-              </div>
-              <button class="btn btn-secondary" onclick="requestWithdrawal()">طلب سحب الأرباح</button>
-              <div id="withdrawStatus" class="status-msg"></div>
-            </div>
-          </div>
-
-          <div class="card table-wrap">
-            <h3>سجل طلبات الشحن</h3>
-            <table>
-              <thead><tr><th>المبلغ</th><th>الحالة</th><th>رد الإدارة</th><th>التاريخ</th></tr></thead>
-              <tbody id="depositHistory"><tr><td colspan="4" style="color:var(--text-muted);">لا توجد طلبات</td></tr></tbody>
-            </table>
-          </div>
-        </section>
-
-        <section id="page-ledger" class="page-section">
-          <h2 style="margin-bottom:14px;">🧾 سجل الخصومات والحركات المالية</h2>
-          <div class="card table-wrap">
-            <table>
-              <thead><tr><th>النوع</th><th>القيمة</th><th>الملاحظة</th><th>التاريخ</th></tr></thead>
-              <tbody id="ledgerBody"><tr><td colspan="4" style="color:var(--text-muted);">جاري التحميل...</td></tr></tbody>
-            </table>
-          </div>
-        </section>
-
-        <section id="page-support" class="page-section">
-          <h2 style="margin-bottom:14px;">🎧 الدعم الفني والبلاغات</h2>
-          <div class="card" style="margin-bottom:16px;">
-            <div class="form-group"><label>الموضوع</label><input id="ticketSubject" placeholder="مثال: تأخر اعتماد شحن أو بلاغ غش" /></div>
-            <div class="form-group"><label>تفاصيل المشكلة / البلاغ</label><textarea id="ticketMessage" rows="3" placeholder="اكتب التفاصيل هنا..."></textarea></div>
-            <button class="btn btn-primary" style="width:auto;" onclick="submitTicket()">إرسال إلى لوحة الأدمن</button>
-            <div id="ticketStatus" class="status-msg"></div>
-          </div>
-          <div class="card">
-            <h3>تذاكري السابقة</h3>
-            <div id="ticketsList" style="margin-top:10px;"></div>
-          </div>
-        </section>
-
-        <section id="page-admin" class="page-section">
-          <h2 style="margin-bottom:14px;">🛡️ لوحة تحكم الأدمن</h2>
-          <div id="adminStatus" class="status-msg" style="margin-bottom:14px;"></div>
-
-          <div class="grid-cards" style="margin-bottom:18px;">
-            <div class="card">
-              <h3>إضافة بطولة جديدة</h3>
-              <div class="form-group" style="margin-top:10px;"><label>عنوان البطولة</label><input id="admTitle" placeholder="بطولة سكواد الجمعة" /></div>
-              <div class="form-group">
-                <label>نوع البطولة</label>
-                <select id="admMode">
-                  <option value="squad">سكواد (Squad)</option>
-                  <option value="duo">دو (Duo)</option>
-                  <option value="solo">سولو (Solo)</option>
-                </select>
-              </div>
-              <div class="form-group"><label>رسوم الدخول (د.ل)</label><input id="admFee" type="number" value="3" /></div>
-              <div class="form-group"><label>الجائزة</label><input id="admPrize" placeholder="100 د.ل" /></div>
-              <div class="form-group"><label>Room ID</label><input id="admRoomId" placeholder="1234567" /></div>
-              <div class="form-group"><label>Password</label><input id="admRoomPass" placeholder="ly2026" /></div>
-              <div class="form-group"><label>رابط إعادة المباراة (اختياري)</label><input id="admReplayUrl" placeholder="https://youtube.com/..." /></div>
-              <button class="btn btn-primary" onclick="adminCreateTournament()">إضافة البطولة</button>
-            </div>
-
-            <div class="card">
-              <h3>تحديث بيانات روم لبطولة قائمة</h3>
-              <div class="form-group" style="margin-top:10px;"><label>معرف البطولة (ID)</label><input id="updTourId" placeholder="UUID البطولة" /></div>
-              <div class="form-group"><label>Room ID الجديد</label><input id="updRoomId" /></div>
-              <div class="form-group"><label>Password الجديد</label><input id="updRoomPass" /></div>
-              <div class="form-group"><label>رابط إعادة المباراة (اختياري)</label><input id="updReplayUrl" placeholder="https://youtube.com/..." /></div>
-              <button class="btn btn-secondary" onclick="adminUpdateRoom()">تحديث الروم</button>
-            </div>
-
-            <div class="card">
-              <h3>📊 إضافة نتيجة إلى لوحة الترتيب</h3>
-              <div class="form-group" style="margin-top:10px;"><label>اسم اللاعب أو الفريق</label><input id="lbName" placeholder="مثال: Tripoli Hawks" /></div>
-              <div class="form-group">
-                <label>النمط</label>
-                <select id="lbMode"><option value="squad">سكواد</option><option value="solo">سولو</option><option value="duo">دو</option></select>
-              </div>
-              <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
-                <div class="form-group"><label>المركز</label><input id="lbPlace" type="number" value="1" /></div>
-                <div class="form-group"><label>القتلات</label><input id="lbKills" type="number" value="0" /></div>
-                <div class="form-group"><label>النقاط</label><input id="lbPoints" type="number" value="0" /></div>
-              </div>
-              <div class="form-group"><label>الجائزة</label><input id="lbPrize" placeholder="مثال: 50 د.ل" /></div>
-              <button class="btn btn-primary" onclick="adminAddLeaderboardEntry()">نشر النتيجة</button>
-            </div>
-          </div>
-
-          <div class="card table-wrap" style="margin-bottom:18px;">
-            <h3>⏳ طلبات الشحن المعلّقة</h3>
-            <table>
-              <thead><tr><th>اللاعب</th><th>رقم الهاتف</th><th>المبلغ</th><th>الحالة</th><th>إجراء</th></tr></thead>
-              <tbody id="adminDepositsBody"><tr><td colspan="5" style="color:var(--text-muted);">جاري التحميل...</td></tr></tbody>
-            </table>
-          </div>
-
-          <div class="card table-wrap" style="margin-bottom:18px;">
-            <h3>💸 طلبات سحب الأرباح المعلّقة</h3>
-            <table>
-              <thead><tr><th>اللاعب</th><th>الطريقة / الرقم</th><th>المطلوب / الرصيد</th><th>الحالة</th><th>إجراء</th></tr></thead>
-              <tbody id="adminWithdrawalsBody"><tr><td colspan="5" style="color:var(--text-muted);">جاري التحميل...</td></tr></tbody>
-            </table>
-          </div>
-
-          <div class="card table-wrap">
-            <h3>🎧 تذاكر الدعم الفني والبلاغات</h3>
-            <table>
-              <thead><tr><th>اللاعب</th><th>رقم الهاتف</th><th>الموضوع والتفاصيل</th><th>الحالة</th><th>إجراء</th></tr></thead>
-              <tbody id="adminTicketsBody"><tr><td colspan="5" style="color:var(--text-muted);">جاري التحميل...</td></tr></tbody>
-            </table>
-          </div>
-        </section>
-      </main>
-    </div>
-  </div>
-
-  <!-- نافذة الفرق والمشاركين + دردشة الفريق -->
-  <div id="participantsModal" class="modal-overlay" onclick="if(event.target===this) closeParticipantsModal()">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px;">
-        <h3 id="pmTitle">المشاركون والفرق</h3>
-        <button class="btn btn-secondary btn-sm" onclick="closeParticipantsModal()">إغلاق</button>
-      </div>
-      <p id="pmSub" style="font-size:13px; color:var(--text-muted);"></p>
-
-      <div id="pmTabs" class="sub-tabs" style="margin-top:12px; display:none;">
-        <div class="sub-tab active" id="pmTabSlots" onclick="switchPmTab('slots')">👥 الفرق والسكوادات</div>
-        <div class="sub-tab" id="pmTabChat" onclick="switchPmTab('chat')">💬 دردشة فريقي</div>
-      </div>
-
-      <div id="pmStatus" class="status-msg"></div>
-      <div id="pmContent" style="margin-top:12px;">جاري التحميل...</div>
-
-      <div id="pmChatSection" style="display:none; margin-top:12px;">
-        <div id="squadChatMessages" class="chat-box">جاري تحميل الرسائل...</div>
-        <div style="display:flex; gap:8px;">
-          <input id="squadChatInput" placeholder="اكتب رسالة لفريقك..." onkeydown="if(event.key==='Enter') sendSquadMessage()" />
-          <button class="btn btn-primary btn-sm" style="min-width:90px;" onclick="sendSquadMessage()">إرسال</button>
+        <div class="row">
+          <button type="button" class="btn btn-sm" onclick="showPage('messages')">🔔 الإشعارات <span id="topNotifCount" class="badge">0</span></button>
+          <div class="badge" id="topBalance">0.00 د.ل</div>
         </div>
       </div>
-    </div>
+
+      <!-- Home -->
+      <section id="page-home" class="page-section active">
+        <div class="card">
+          <h3 style="margin-top:0">مرحباً بك في PUBG LY</h3>
+          <p class="muted">ادخل البطولات، اختر سكوادك، تواصل مع أصدقائك، وتابع رصيدك لحظياً.</p>
+          <div class="grid-2">
+            <div class="card" style="margin:0"><div class="muted">رصيدك الحالي</div><div id="homeBalance" style="font-size:24px;font-weight:800;color:var(--accent)">0.00 د.ل</div></div>
+            <div class="card" style="margin:0"><div class="muted">البطولات المسجلة</div><div id="homeTournamentsCount" style="font-size:24px;font-weight:800">0</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tournaments -->
+      <section id="page-tournaments" class="page-section">
+        <div class="card">
+          <div class="row" style="justify-content:space-between">
+            <h3 style="margin:0">البطولات المتاحة</h3>
+            <div class="row" style="flex:1; max-width:340px">
+              <input id="playerSearchInput" placeholder="بحث عن لاعب بالاسم أو PUBG ID..." oninput="searchPlayersDebounced()" />
+            </div>
+          </div>
+          <div id="playerSearchResults" class="row" style="margin-top:10px"></div>
+        </div>
+        <div id="tournamentsList" class="grid-2"></div>
+      </section>
+
+      <!-- Teams -->
+      <section id="page-teams" class="page-section">
+        <div class="card">
+          <h3 style="margin-top:0">إنشاء فريق جديد</h3>
+          <div class="row">
+            <input id="newTeamName" placeholder="اسم الفريق" style="flex:1; min-width:160px" />
+            <input id="newTeamTag" placeholder="Tag" style="width:110px" />
+            <button type="button" class="btn btn-primary" onclick="createTeam()">إنشاء</button>
+          </div>
+        </div>
+        <div id="teamsList" class="grid-2"></div>
+      </section>
+
+      <!-- Leaderboard -->
+      <section id="page-leaderboard" class="page-section">
+        <div class="card">
+          <h3 style="margin-top:0">الترتيب والنتائج</h3>
+          <div id="leaderboardList"></div>
+        </div>
+      </section>
+
+      <!-- Wallet -->
+      <section id="page-wallet" class="page-section">
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-top:0">شحن المحفظة (ليبيانا)</h3>
+            <input id="depositAmount" type="number" placeholder="المبلغ بالدينار (مثلاً 10)" style="margin-bottom:10px" />
+            <div class="row">
+              <a id="libyanaDialLink" class="btn btn-primary" href="tel:*122*0928631093*10%23" onclick="prepareDepositDial()">📞 فتح الاتصال / نسخ الكود</a>
+              <button type="button" class="btn btn-ok" onclick="submitDepositRequest()">✅ أرسلت المبلغ</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0">سحب الأرباح</h3>
+            <select id="withdrawMethod" style="margin-bottom:8px">
+              <option value="libyana">ليبيانا</option>
+              <option value="uc">شدات PUBG (UC)</option>
+              <option value="usdt">USDT</option>
+              <option value="cash">كاش</option>
+            </select>
+            <input id="withdrawAmount" type="number" placeholder="المبلغ المراد سحبه" style="margin-bottom:8px" />
+            <input id="withdrawPhone" placeholder="رقم الهاتف أو المحفظة أو ID" style="margin-bottom:10px" />
+            <button type="button" class="btn btn-primary" onclick="submitWithdrawal()">طلب سحب</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">تحويل رصيد للاعب آخر</h3>
+          <div class="row">
+            <input id="transferRecipientId" placeholder="UUID المستلم (أو افتح ملفه)" style="flex:1; min-width:200px" />
+            <input id="transferAmount" type="number" placeholder="المبلغ" style="width:130px" />
+            <button type="button" class="btn btn-ok" onclick="transferBalance()">إرسال</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">سجل الحركات المالية</h3>
+          <div id="ledgerList"></div>
+        </div>
+      </section>
+
+      <!-- Messages, Friends & Notifications -->
+      <section id="page-messages" class="page-section">
+        <div class="card">
+          <h3 style="margin-top:0">طلبات الصداقة والأصدقاء</h3>
+          <div id="friendRequestsList" class="row" style="margin-bottom:10px"></div>
+          <div id="friendsList" class="row"></div>
+        </div>
+        <div class="card msg-layout">
+          <div>
+            <h4 style="margin-top:0">المحادثات</h4>
+            <div id="conversationsList"></div>
+          </div>
+          <div>
+            <h4 id="activeChatTitle" style="margin-top:0">اختر محادثة</h4>
+            <div id="dmThread" class="msg-thread"></div>
+            <div class="row" style="margin-top:10px">
+              <input id="dmInput" placeholder="اكتب رسالتك..." style="flex:1" />
+              <button type="button" class="btn btn-primary" onclick="sendDirectMessage()">إرسال</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Profile -->
+      <section id="page-profile" class="page-section">
+        <div class="card">
+          <div class="row" style="margin-bottom:14px">
+            <label for="avatarFileInput" class="avatar-sq avatar-lg" id="profileAvatarBox" title="اضغط لتغيير الصورة">P</label>
+            <input id="avatarFileInput" type="file" accept="image/*" class="hidden" onchange="uploadAvatarFromGallery(event)" />
+            <div>
+              <h3 id="profileNameTitle" style="margin:0">-</h3>
+              <div id="profilePubgIdTitle" class="muted">PUBG ID: -</div>
+              <div class="muted">اضغط على الصورة لرفع صورة من المعرض</div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div><label class="muted">رقم الهاتف</label><input id="profPhone" /></div>
+            <div><label class="muted">البريد الإلكتروني</label><input id="profEmail" /></div>
+            <div><label class="muted">المدينة</label><input id="profCity" /></div>
+            <div>
+              <label class="muted">دور اللعب</label>
+              <select id="profPlaystyle">
+                <option value="">اختر الدور</option>
+                <option value="IGL">قائد (IGL)</option>
+                <option value="Assaulter">هجوم (Assaulter)</option>
+                <option value="Sniper">قناص (Sniper)</option>
+                <option value="Support">دعم (Support)</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:10px">
+            <label class="muted">السيرة الذاتية</label>
+            <textarea id="profBio" rows="2"></textarea>
+          </div>
+          <button type="button" class="btn btn-primary" style="margin-top:12px" onclick="saveProfile()">حفظ التعديلات</button>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">سجل مبارياتي</h3>
+          <div id="myMatchesList"></div>
+        </div>
+      </section>
+
+      <!-- Support -->
+      <section id="page-support" class="page-section">
+        <div class="card">
+          <h3 style="margin-top:0">إرسال تذكرة دعم أو بلاغ</h3>
+          <input id="ticketSubject" placeholder="العنوان" style="margin-bottom:8px" />
+          <textarea id="ticketMessage" rows="3" placeholder="اشرح المشكلة..." style="margin-bottom:10px"></textarea>
+          <button type="button" class="btn btn-primary" onclick="submitTicket()">إرسال التذكرة</button>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">تذاكري</h3>
+          <div id="myTicketsList"></div>
+        </div>
+      </section>
+
+      <!-- Admin -->
+      <section id="page-admin" class="page-section">
+        <div class="card">
+          <h3 style="margin-top:0">إضافة بطولة جديدة</h3>
+          <div class="grid-2">
+            <input id="admTitle" placeholder="اسم البطولة" />
+            <select id="admMode"><option value="squad">سكواد</option><option value="duo">دو</option><option value="solo">سولو</option></select>
+            <input id="admFee" type="number" placeholder="رسوم الدخول" />
+            <input id="admPrize" placeholder="الجائزة" />
+            <input id="admMax" type="number" value="100" placeholder="الحد الأقصى" />
+            <input id="admRoomId" placeholder="Room ID" />
+            <input id="admRoomPass" placeholder="Password" />
+          </div>
+          <button type="button" class="btn btn-ok" style="margin-top:10px" onclick="adminCreateTournament()">نشر البطولة</button>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0">طلبات الشحن المعلقة</h3>
+          <div id="adminDepositsList"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0">طلبات السحب المعلقة</h3>
+          <div id="adminWithdrawalsList"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0">تذاكر الدعم الفني</h3>
+          <div id="adminTicketsList"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0">إضافة نتيجة للترتيب</h3>
+          <div class="grid-2">
+            <input id="resPlayerOrTeam" placeholder="اسم اللاعب أو الفريق" />
+            <input id="resUserId" placeholder="UUID اللاعب (اختياري)" />
+            <input id="resPlacement" type="number" placeholder="المركز (1, 2, 3...)" />
+            <input id="resKills" type="number" placeholder="القتلات (Kills)" />
+            <input id="resPoints" type="number" placeholder="النقاط" />
+            <input id="resPrize" placeholder="الجائزة (مثال: 50 د.ل)" />
+          </div>
+          <button type="button" class="btn btn-primary" style="margin-top:10px" onclick="adminAddResult()">حفظ النتيجة</button>
+        </div>
+      </section>
+    </main>
   </div>
 
-  <!-- نافذة الملف الشخصي العام لأي لاعب -->
-  <div id="publicProfileModal" class="modal-overlay" onclick="if(event.target===this) document.getElementById('publicProfileModal').style.display='none'">
-    <div class="modal-box" style="max-width:600px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h3>ملف اللاعب</h3>
-        <button class="btn btn-secondary btn-sm" onclick="document.getElementById('publicProfileModal').style.display='none'">إغلاق</button>
-      </div>
-      <div id="publicProfileBody">جاري التحميل...</div>
-    </div>
+  <!-- Modal -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+    <div class="modal-card" id="modalContent"></div>
   </div>
 
   <script type="module">
     import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-    const SUPABASE_URL = 'https://ntmjmlwkgefmlilvwxeg.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_aB2WzJdb6gUJ4XrGLH0ojw_AkQ1Wg95';
-    const TARGET_PHONE = '0928631093';
+    const SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';
+    const SUPABASE_ANON_KEY = 'YOUR-ANON-KEY';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+    let authUser = null;
     let currentUser = null;
-    let currentLbMode = 'squad';
-    let isRecoveringPassword = false;
-    let activeModalTournamentId = null;
-    let activeModalSlotName = null;
-    let pendingDepositAmount = null;
-    let activeDmUserId = null;
-    let activeDmUsername = '';
-    let realtimeSubscribed = false;
+    let activeChatPartnerId = null;
+    let realtimeChannels = [];
 
-    function esc(str) {
-      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+    function toast(msg, type = 'ok') {
+      const box = document.getElementById('toastBox');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
     }
 
-    function avatarHtml(avatarUrl, username, sizeClass = 'avatar-sm') {
-      const letter = esc((username || 'P').slice(0, 1).toUpperCase());
-      if (avatarUrl && (/^https?:\/\//i.test(avatarUrl) || /^data:image\//i.test(avatarUrl))) {
-        return `<div class="avatar ${sizeClass}"><img src="${esc(avatarUrl)}" alt="${letter}" onerror="this.remove();this.parentElement.textContent='${letter}'" /></div>`;
-      }
-      return `<div class="avatar ${sizeClass}">${letter}</div>`;
+    window.closeModal = () => document.getElementById('modalBackdrop').classList.add('hidden');
+    function openModal(html) {
+      document.getElementById('modalContent').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
     }
 
-    function modeLabel(mode) {
-      if (mode === 'solo') return 'سولو';
-      if (mode === 'duo') return 'دو';
-      return 'سكواد';
-    }
-
-    function methodLabel(m) {
-      if (m === 'uc') return 'شدات PUBG';
-      if (m === 'usdt') return 'USDT';
-      if (m === 'cash') return 'كاش';
-      return 'ليبيانا';
-    }
-
-    function renderBadges(p) {
-      const list = [];
-      if (p.playstyle) list.push(`<span class="badge badge-role">🎯 ${esc(p.playstyle)}</span>`);
-      if ((p.wins_total || 0) >= 1) list.push(`<span class="badge badge-open">🏆 بطل</span>`);
-      if ((p.tournaments_count || 0) >= 5) list.push(`<span class="badge badge-pending">🔥 مخضرم</span>`);
-      if ((p.teams_count || 0) >= 1) list.push(`<span class="badge badge-role">👑 قائد فريق</span>`);
-      return list.join(' ');
-    }
-
-    function toEmail(input) {
-      const v = input.trim();
-      if (v.includes('@')) return v.toLowerCase();
-      return `${v.toLowerCase().replace(/[^a-z0-9._-]/g, '')}@pubgly.local`;
-    }
-
-    function showMsg(elId, text, type = 'error') {
-      const el = document.getElementById(elId);
-      if (!el) return;
-      el.textContent = text;
-      el.className = `status-msg ${type}`;
-    }
-
-    window.toggleMobileSidebar = function (open) {
-      document.getElementById('mainSidebar').classList.toggle('open', open);
-      document.getElementById('sidebarBackdrop').classList.toggle('show', open);
+    window.toggleMobileSidebar = (open) => {
+      const sb = document.getElementById('mainSidebar');
+      const bd = document.getElementById('sidebarBackdrop');
+      const next = typeof open === 'boolean' ? open : !sb.classList.contains('open');
+      sb.classList.toggle('open', next);
+      bd.classList.toggle('show', next);
     };
 
-    function showRecoveryScreen() {
-      isRecoveringPassword = true;
-      document.getElementById('appScreen').style.display = 'none';
-      document.getElementById('authScreen').style.display = 'flex';
-      document.getElementById('authTabsBox').style.display = 'none';
-      document.getElementById('loginForm').style.display = 'none';
-      document.getElementById('signupForm').style.display = 'none';
-      document.getElementById('recoveryForm').style.display = 'block';
-      showMsg('authStatus', 'أدخل كلمة المرور الجديدة لحسابك ثم اضغط حفظ.', 'success');
-    }
-
-    window.cancelRecovery = async function (e) {
-      if (e) e.preventDefault();
-      isRecoveringPassword = false;
-      await supabase.auth.signOut();
-      document.getElementById('recoveryForm').style.display = 'none';
-      document.getElementById('authTabsBox').style.display = 'grid';
-      switchAuthTab('login');
-      history.replaceState(null, '', window.location.pathname);
-    };
-
-    window.handleUpdatePassword = async function () {
-      const p1 = document.getElementById('newPasswordInput').value;
-      const p2 = document.getElementById('confirmPasswordInput').value;
-      if (!p1 || p1.length < 6) return showMsg('authStatus', 'كلمة المرور يجب أن تكون 6 أحرف أو أكثر.', 'error');
-      if (p1 !== p2) return showMsg('authStatus', 'كلمتا المرور غير متطابقتين.', 'error');
-
-      const { error } = await supabase.auth.updateUser({ password: p1 });
-      if (error) return showMsg('authStatus', 'تعذر تحديث كلمة المرور: ' + error.message, 'error');
-
-      isRecoveringPassword = false;
-      document.getElementById('recoveryForm').style.display = 'none';
-      document.getElementById('authTabsBox').style.display = 'grid';
-      switchAuthTab('login');
-      history.replaceState(null, '', window.location.pathname);
-      showMsg('authStatus', 'تم تحديث كلمة المرور بنجاح! يمكنك الآن تسجيل الدخول.', 'success');
-    };
-
-    supabase.auth.onAuthStateChange((event) => {
-      if (event === 'PASSWORD_RECOVERY') showRecoveryScreen();
-    });
-
-    window.switchAuthTab = function (tab) {
-      if (isRecoveringPassword) return;
-      const isLogin = tab === 'login';
-      document.getElementById('tabLogin').classList.toggle('active', isLogin);
-      document.getElementById('tabSignup').classList.toggle('active', !isLogin);
-      document.getElementById('loginForm').style.display = isLogin ? 'block' : 'none';
-      document.getElementById('signupForm').style.display = isLogin ? 'none' : 'block';
-      document.getElementById('authStatus').className = 'status-msg';
-    };
-
-    window.showPage = function (pageId, navEl) {
+    window.showPage = async (pageId, navEl) => {
       if (pageId === 'admin' && currentUser?.role !== 'admin') return;
       toggleMobileSidebar(false);
-      document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
-      document.getElementById(`page-${pageId}`).classList.add('active');
-      if (navEl) {
-        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-        navEl.classList.add('active');
-      }
-      if (pageId === 'wallet') { refreshBalance(); loadDepositHistory(); }
-      if (pageId === 'tournaments') { loadRooms(); loadComments(); }
-      if (pageId === 'messages') { loadDmContacts(); loadFriendRequests(); }
-      if (pageId === 'profile') { loadMyProfile(); }
-      if (pageId === 'leaderboard') { loadLeaderboard(); }
-      if (pageId === 'teams') { loadTeams(); }
-      if (pageId === 'ledger') { loadLedger(); }
-      if (pageId === 'support') { loadTickets(); }
-      if (pageId === 'admin') { loadAdminDeposits(); loadAdminWithdrawals(); loadAdminTickets(); }
+      document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+      document.getElementById(`page-${pageId}`)?.classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === pageId || n === navEl));
+
+      if (pageId === 'home') await loadHome();
+      if (pageId === 'tournaments') await loadTournaments();
+      if (pageId === 'teams') await loadTeams();
+      if (pageId === 'leaderboard') await loadLeaderboard();
+      if (pageId === 'wallet') { await refreshBalance(); await loadLedger(); }
+      if (pageId === 'messages') { await loadFriendsAndRequests(); await loadConversations(); }
+      if (pageId === 'profile') { renderProfileForm(); await loadMyMatches(); }
+      if (pageId === 'support') await loadMyTickets();
+      if (pageId === 'admin') await loadAdminHub();
     };
 
-    function updateHeaderUser(user) {
-      document.getElementById('headerUsername').textContent = user.username || user.name || 'اللاعب';
-      document.getElementById('headerMeta').textContent = `ID: ${user.pubg_id || '-'} | الدور: ${user.role || 'player'}`;
-      const av = document.getElementById('userAvatar');
-      if (user.avatar_url && (/^https?:\/\//i.test(user.avatar_url) || /^data:image\//i.test(user.avatar_url))) {
-        av.innerHTML = `<img src="${esc(user.avatar_url)}" alt="" />`;
-      } else {
-        av.textContent = (user.username || 'P').slice(0, 1).toUpperCase();
+    window.switchAuthTab = (tab) => {
+      document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('signupForm').classList.toggle('hidden', tab !== 'signup');
+      document.getElementById('tabLoginBtn').className = tab === 'login' ? 'btn btn-primary' : 'btn';
+      document.getElementById('tabSignupBtn').className = tab === 'signup' ? 'btn btn-primary' : 'btn';
+    };
+
+    window.handleLogin = async () => {
+      try {
+        let idVal = document.getElementById('loginIdentifier').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        if (!idVal || !password) return toast('أدخل البيانات', 'err');
+        if (!idVal.includes('@')) {
+          const { data: email } = await supabase.rpc('get_login_email_by_username', { p_username: idVal });
+          if (!email) return toast('اسم المستخدم غير موجود', 'err');
+          idVal = email;
+        }
+        const { error } = await supabase.auth.signInWithPassword({ email: idVal, password });
+        if (error) return toast(error.message, 'err');
+        await bootSession();
+      } catch (e) { toast(e.message, 'err'); }
+    };
+
+    window.handleSignup = async () => {
+      try {
+        const username = document.getElementById('signupUsername').value.trim();
+        const email = document.getElementById('signupEmail').value.trim();
+        const phone = document.getElementById('signupPhone').value.trim();
+        const pubg_id = document.getElementById('signupPubgId').value.trim();
+        const password = document.getElementById('signupPassword').value;
+        const { data, error } = await supabase.auth.signUp({ email, password });
+        if (error) return toast(error.message, 'err');
+        if (data.user) {
+          await supabase.from('users').insert({ auth_id: data.user.id, username, email, phone, pubg_id });
+        }
+        toast('تم إنشاء الحساب');
+        await bootSession();
+      } catch (e) { toast(e.message, 'err'); }
+    };
+
+    window.handleLogout = async () => {
+      realtimeChannels.forEach(ch => supabase.removeChannel(ch));
+      realtimeChannels = [];
+      await supabase.auth.signOut();
+      location.reload();
+    };
+
+    async function bootSession() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) {
+        document.getElementById('authScreen').classList.remove('hidden');
+        document.getElementById('appShell').classList.add('hidden');
+        return;
       }
-    }
+      authUser = session.user;
+      await supabase.rpc('sync_my_email_from_auth');
+      const { data: prof } = await supabase.from('users').select('*').eq('auth_id', authUser.id).maybeSingle();
+      currentUser = prof;
 
-    function setupRealtime() {
-      if (realtimeSubscribed || !currentUser?.id) return;
-      realtimeSubscribed = true;
-      supabase.channel('wallet-and-dm')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'wallet_ledger', filter: `user_id=eq.${currentUser.id}` }, () => {
-          refreshBalance();
-          if (document.getElementById('page-ledger').classList.contains('active')) loadLedger();
-        })
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'direct_messages' }, (payload) => {
-          const msg = payload.new;
-          if (msg.receiver_id === currentUser.id || msg.sender_id === currentUser.id) {
-            if (activeDmUserId && (msg.sender_id === activeDmUserId || msg.receiver_id === activeDmUserId)) {
-              loadDirectMessages(activeDmUserId);
-            }
-            if (document.getElementById('page-messages').classList.contains('active')) loadDmContacts();
-          }
-        })
-        .subscribe();
-    }
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      document.getElementById('navAdmin').classList.toggle('hidden', currentUser?.role !== 'admin');
 
-    function enterApp(user) {
-      currentUser = user;
-      document.getElementById('authScreen').style.display = 'none';
-      document.getElementById('appScreen').style.display = 'block';
-      updateHeaderUser(user);
-      document.getElementById('navAdmin').style.display = user.role === 'admin' ? 'flex' : 'none';
-      const wp = document.getElementById('withdrawPhone');
-      if (wp && user.phone) wp.value = user.phone;
-      refreshBalance();
+      renderTopbar();
+      await refreshBalance();
+      await refreshNotifBadge();
+      await loadHome();
       setupRealtime();
     }
 
-    // ---------- إبقاء تسجيل الدخول عند إعادة تحميل الصفحة ----------
-    async function restoreSession() {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.user || isRecoveringPassword) return;
-      const { data: userRow } = await supabase.from('users').select('*').eq('auth_id', session.user.id).limit(1).maybeSingle();
-      if (userRow) enterApp(userRow);
+    function renderAvatar(el, user) {
+      if (!el) return;
+      if (user?.avatar_url) {
+        el.innerHTML = `<img src="${esc(user.avatar_url)}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" />`;
+      } else {
+        el.textContent = (user?.username || 'P').slice(0, 1).toUpperCase();
+      }
     }
 
-    window.handleSignup = async function () {
-      const username = document.getElementById('signupUsername').value.trim();
-      const rawEmail = document.getElementById('signupEmail').value.trim().toLowerCase();
-      const pubg_id = document.getElementById('signupPubgId').value.trim();
-      const phone = document.getElementById('signupPhone').value.trim();
-      const password = document.getElementById('signupPassword').value;
-      if (!username || !rawEmail || !pubg_id || !phone || !password) return showMsg('authStatus', 'يرجى تعبئة جميع الحقول');
-      if (!rawEmail.includes('@')) return showMsg('authStatus', 'يرجى إدخال بريد إلكتروني صحيح (مثل name@gmail.com)');
-
-      const { data: authData, error: authErr } = await supabase.auth.signUp({ email: rawEmail, password });
-      if (authErr) return showMsg('authStatus', 'خطأ في إنشاء الحساب: ' + authErr.message);
-
-      const { data: userRow, error: dbErr } = await supabase
-        .from('users')
-        .upsert({ auth_id: authData.user?.id, username, name: username, email: rawEmail, pubg_id, phone }, { onConflict: 'phone' })
-        .select().single();
-      if (dbErr) return showMsg('authStatus', 'تعذر حفظ الملف: ' + dbErr.message);
-
-      enterApp(userRow);
-    };
-
-    window.handleForgotPassword = async function (e) {
-      if (e) e.preventDefault();
-      const raw = document.getElementById('loginUsername').value.trim().toLowerCase();
-      if (!raw || !raw.includes('@')) {
-        return showMsg('authStatus', 'اكتب بريدك الإلكتروني (Gmail) في خانة الدخول أولاً ثم اضغط «نسيت كلمة المرور؟»', 'error');
-      }
-      const { error } = await supabase.auth.resetPasswordForEmail(raw, { redirectTo: window.location.origin });
-      if (error) return showMsg('authStatus', 'تعذر إرسال رابط الاستعادة: ' + error.message, 'error');
-      showMsg('authStatus', 'تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني!', 'success');
-    };
-
-    window.handleLogin = async function () {
-      const raw = document.getElementById('loginUsername').value.trim();
-      const password = document.getElementById('loginPassword').value;
-      if (!raw || !password) return showMsg('authStatus', 'أدخل اسم المستخدم أو البريد وكلمة المرور');
-      showMsg('authStatus', 'جاري التحقق من البيانات...', 'success');
-
-      try {
-        let email = raw.toLowerCase();
-        if (!email.includes('@')) {
-          const { data: rpcEmail } = await supabase.rpc('get_login_email_by_username', { p_username: raw });
-          email = rpcEmail ? String(rpcEmail).trim().toLowerCase() : toEmail(raw);
-        }
-        const { data: authData, error: authErr } = await supabase.auth.signInWithPassword({ email, password });
-        if (authErr) return showMsg('authStatus', 'بيانات الدخول غير صحيحة: ' + authErr.message, 'error');
-        try { await supabase.rpc('sync_my_email_from_auth'); } catch (_) {}
-
-        const { data: userRow } = await supabase.from('users').select('*').eq('auth_id', authData.user.id).limit(1).maybeSingle();
-        enterApp(userRow || { username: raw, pubg_id: '-', role: 'player' });
-      } catch (err) {
-        showMsg('authStatus', 'حدث خطأ غير متوقع أثناء الدخول: ' + (err?.message || err), 'error');
-      }
-    };
-
-    window.handleLogout = async function () {
-      await supabase.auth.signOut();
-      currentUser = null;
-      realtimeSubscribed = false;
-      document.getElementById('appScreen').style.display = 'none';
-      document.getElementById('authScreen').style.display = 'flex';
-    };
+    function renderTopbar() {
+      document.getElementById('topUsername').textContent = currentUser?.username || 'لاعب';
+      document.getElementById('topMeta').textContent = `ID: ${currentUser?.pubg_id || '-'}`;
+      renderAvatar(document.getElementById('topAvatar'), currentUser);
+      renderAvatar(document.getElementById('profileAvatarBox'), currentUser);
+    }
 
     async function refreshBalance() {
-      if (!currentUser?.id) return;
-      const { data, error } = await supabase.rpc('get_my_balance', { p_user_id: currentUser.id });
-      const bal = error ? 0 : Number(data || 0);
-      document.getElementById('headerBalance').textContent = bal;
-      document.getElementById('walletBalance').textContent = bal;
-      const statBal = document.getElementById('statBalance');
-      if (statBal) statBal.textContent = bal;
+      if (!currentUser) return;
+      const { data } = await supabase.from('wallet_ledger').select('amount').eq('user_id', currentUser.id);
+      const bal = (data || []).reduce((s, r) => s + Number(r.amount || 0), 0);
+      document.getElementById('topBalance').textContent = `${bal.toFixed(2)} د.ل`;
+      document.getElementById('homeBalance').textContent = `${bal.toFixed(2)} د.ل`;
     }
 
-    // ---------- البحث عن اللاعبين والملف الشخصي العام ----------
-    window.searchPlayers = async function () {
-      const q = document.getElementById('playerSearchInput').value.trim();
-      const box = document.getElementById('playerSearchResults');
-      if (!q) { box.innerHTML = ''; return; }
-      box.innerHTML = '<p style="font-size:13px; color:var(--text-muted);">جاري البحث...</p>';
+    async function refreshNotifBadge() {
+      if (!currentUser) return;
+      const { count } = await supabase.from('friend_requests')
+        .select('*', { count: 'exact', head: true })
+        .eq('receiver_id', currentUser.id).eq('status', 'pending');
+      const n = count || 0;
+      const badge = document.getElementById('notifBadge');
+      badge.textContent = String(n);
+      badge.classList.toggle('hidden', n === 0);
+      document.getElementById('topNotifCount').textContent = String(n);
+    }
 
-      const { data, error } = await supabase.rpc('search_players', { p_query: q });
-      if (error) { box.innerHTML = `<p style="font-size:13px; color:#fca5a5;">تعذر البحث: ${esc(error.message)}</p>`; return; }
-      if (!data?.length) { box.innerHTML = '<p style="font-size:13px; color:var(--text-muted);">لا يوجد لاعب مطابق.</p>'; return; }
+    function setupRealtime() {
+      realtimeChannels.forEach(ch => supabase.removeChannel(ch));
+      realtimeChannels = [];
+      if (!currentUser) return;
 
-      box.innerHTML = data.map(p => `
-        <div class="player-row" onclick="openPublicProfile('${p.user_id}')" style="justify-content:space-between; border:1px solid var(--border); margin-bottom:6px; padding:8px 10px;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            ${avatarHtml(p.avatar_url, p.username, 'avatar-sm')}
-            <div>
-              <strong>${esc(p.username)}</strong>
-              <div style="font-size:12px; color:var(--text-muted);">PUBG ID: ${esc(p.pubg_id || '-')} ${p.city ? '• ' + esc(p.city) : ''}</div>
-            </div>
-          </div>
-          <span class="badge badge-open">${p.tournaments_count || 0} بطولة</span>
-        </div>
-      `).join('');
+      const ch1 = supabase.channel('rt-wallet').on('postgres_changes', {
+        event: 'INSERT', schema: 'public', table: 'wallet_ledger', filter: `user_id=eq.${currentUser.id}`
+      }, async () => { await refreshBalance(); await loadLedger(); toast('تم تحديث رصيدك فوراً'); }).subscribe();
+
+      const ch2 = supabase.channel('rt-dm').on('postgres_changes', {
+        event: 'INSERT', schema: 'public', table: 'direct_messages'
+      }, async (payload) => {
+        if (payload.new.receiver_id === currentUser.id || payload.new.sender_id === currentUser.id) {
+          if (activeChatPartnerId) await openConversation(activeChatPartnerId);
+          toast('وصلك إشعار أو رسالة جديدة');
+        }
+      }).subscribe();
+
+      const ch3 = supabase.channel('rt-friends').on('postgres_changes', {
+        event: '*', schema: 'public', table: 'friend_requests'
+      }, async () => { await refreshNotifBadge(); await loadFriendsAndRequests(); }).subscribe();
+
+      realtimeChannels.push(ch1, ch2, ch3);
+    }
+
+    async function loadHome() {
+      if (!currentUser) return;
+      const { count } = await supabase.from('tournament_registrations')
+        .select('*', { count: 'exact', head: true }).eq('user_id', currentUser.id).eq('status', 'registered');
+      document.getElementById('homeTournamentsCount').textContent = String(count || 0);
+    }
+
+    // Tournaments + Search + Slots
+    let searchTimer = null;
+    window.searchPlayersDebounced = () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(async () => {
+        const q = document.getElementById('playerSearchInput').value.trim();
+        const box = document.getElementById('playerSearchResults');
+        if (!q) { box.innerHTML = ''; return; }
+        const { data } = await supabase.rpc('search_players', { p_query: q });
+        box.innerHTML = (data || []).map(p => `
+          <button type="button" class="btn btn-sm" onclick="openPublicProfile('${p.user_id}')">${esc(p.username)} (${esc(p.pubg_id || '-')})</button>
+        `).join('') || '<span class="muted">لا توجد نتائج</span>';
+      }, 250);
     };
 
-    window.openPublicProfile = async function (userId) {
-      const modal = document.getElementById('publicProfileModal');
-      const body = document.getElementById('publicProfileBody');
-      modal.style.display = 'flex';
-      body.innerHTML = 'جاري تحميل الملف الشخصي...';
+    async function loadTournaments() {
+      const { data: tours } = await supabase.from('tournaments').select('*').order('created_at', { ascending: false });
+      const { data: counts } = await supabase.rpc('get_tournament_counts');
+      const countMap = new Map((counts || []).map(c => [c.tournament_id, Number(c.registered_count)]));
 
-      const { data, error } = await supabase.rpc('get_public_profile', { p_user_id: userId });
-      if (error || !data?.ok) {
-        body.innerHTML = `<p style="color:#fca5a5;">تعذر تحميل ملف اللاعب.</p>`;
-        return;
-      }
+      const { data: myRegs } = await supabase.from('tournament_registrations')
+        .select('tournament_id, team_name').eq('user_id', currentUser.id).eq('status', 'registered');
+      const regMap = new Map((myRegs || []).map(r => [r.tournament_id, r.team_name]));
 
-      const p = data.profile;
-      const matches = data.matches || [];
-      const isMe = p.user_id === currentUser.id;
-      const safeName = esc(p.username).replace(/'/g, "\\'");
-
-      body.innerHTML = `
-        <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
-          ${avatarHtml(p.avatar_url, p.username, 'avatar-lg')}
-          <div style="flex:1;">
-            <h3>${esc(p.username)}</h3>
-            <p style="font-size:13px; color:var(--text-muted);">PUBG ID: ${esc(p.pubg_id || '-')} ${p.city ? '• ' + esc(p.city) : ''}</p>
-            <div style="margin-top:5px;">${renderBadges(p)}</div>
-            <p style="font-size:13px; margin-top:6px;">${esc(p.bio || 'لا توجد سيرة ذاتية بعد.')}</p>
-          </div>
-        </div>
-        ${!isMe ? `
-          <div style="display:flex; gap:8px; margin-bottom:12px;">
-            <button class="btn btn-primary btn-sm" onclick="startDmWith('${p.user_id}', '${safeName}')">💬 دردشة خاصة</button>
-            <button class="btn btn-secondary btn-sm" onclick="sendFriendRequest('${p.user_id}')">➕ إضافة صديق</button>
-          </div>
-          <div id="pubProfStatus" class="status-msg" style="margin-bottom:10px;"></div>
-        ` : ''}
-        <div class="stats-grid">
-          <div class="stat-box"><strong>${p.tournaments_count || 0}</strong><span>بطولات</span></div>
-          <div class="stat-box"><strong style="color:var(--warning);">${p.wins_total || 0}</strong><span>فوز</span></div>
-          <div class="stat-box"><strong style="color:#f87171;">${p.kills_total || 0}</strong><span>قتلات</span></div>
-          <div class="stat-box"><strong>${p.teams_count || 0}</strong><span>فرق أنشأها</span></div>
-        </div>
-        <h4 style="margin:12px 0 6px;">آخر المباريات</h4>
-        ${matches.length ? matches.map(m => `
-          <div class="comment-item" style="display:flex; justify-content:space-between; align-items:center;">
-            <div>
-              <strong>${esc(m.title)}</strong>
-              <div style="font-size:12px; color:var(--text-muted);">${modeLabel(m.mode)} • ${esc(m.team_name || '-')}</div>
-            </div>
-            ${m.replay_url ? `<a href="${esc(m.replay_url)}" target="_blank" class="btn btn-primary btn-sm">▶ مشاهدة</a>` : ''}
-          </div>
-        `).join('') : '<p style="color:var(--text-muted); font-size:13px;">لا توجد مباريات بعد.</p>'}
-      `;
-    };
-
-    // ---------- الصداقة والدردشة الخاصة ----------
-    window.sendFriendRequest = async function (receiverId) {
-      const { error } = await supabase.from('friend_requests').insert({ sender_id: currentUser.id, receiver_id: receiverId });
-      if (error) return showMsg('pubProfStatus', error.message.includes('duplicate') ? 'تم إرسال طلب الصداقة مسبقاً' : error.message, 'error');
-      showMsg('pubProfStatus', 'تم إرسال طلب الصداقة بنجاح!', 'success');
-    };
-
-    window.startDmWith = function (userId, username) {
-      document.getElementById('publicProfileModal').style.display = 'none';
-      activeDmUserId = userId;
-      activeDmUsername = username;
-      showPage('messages');
-      document.getElementById('dmActiveName').textContent = `محادثة مع: ${username}`;
-      loadDirectMessages(userId);
-    };
-
-    async function loadFriendRequests() {
-      const box = document.getElementById('friendRequestsBox');
-      const { data } = await supabase
-        .from('friend_requests')
-        .select('id, sender_id, status')
-        .eq('receiver_id', currentUser.id)
-        .eq('status', 'pending');
-      if (!data?.length) { box.innerHTML = '<p style="font-size:12px; color:var(--text-muted);">لا توجد طلبات</p>'; return; }
-
-      const ids = data.map(r => r.sender_id);
-      const { data: users } = await supabase.from('users').select('id, username, avatar_url').in('id', ids);
-      const map = {};
-      (users || []).forEach(u => map[u.id] = u);
-
-      box.innerHTML = data.map(r => {
-        const u = map[r.sender_id] || { username: 'لاعب' };
+      const wrap = document.getElementById('tournamentsList');
+      wrap.innerHTML = (tours || []).map(t => {
+        const cnt = countMap.get(t.id) || 0;
+        const max = t.max_players || 100;
+        const isReg = regMap.has(t.id);
         return `
-          <div class="comment-item" style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-            <span style="font-size:12px;"><strong>${esc(u.username)}</strong></span>
-            <div style="display:flex; gap:4px;">
-              <button class="btn btn-primary btn-sm" onclick="decideFriendRequest('${r.id}', 'accepted')">قبول</button>
-              <button class="btn btn-secondary btn-sm" onclick="decideFriendRequest('${r.id}', 'rejected')">رفض</button>
+          <div class="card">
+            <div class="row" style="justify-content:space-between">
+              <strong>${esc(t.title)}</strong>
+              <span class="badge">${cnt} / ${max}</span>
+            </div>
+            <div class="muted" style="margin:6px 0">النمط: ${esc(t.mode)} | الرسوم: ${esc(t.entry_fee)} د.ل | الجائزة: ${esc(t.prize_pool || '-')}</div>
+            <div class="row" style="margin-top:10px">
+              ${isReg
+                ? `<span class="badge" style="color:var(--ok)">✓ مسجل</span>`
+                : `<button type="button" class="btn btn-primary btn-sm" onclick="joinTournament('${t.id}', ${t.entry_fee})">انضمام وخصم ${t.entry_fee} د.ل</button>`}
+              <button type="button" class="btn btn-sm" onclick="openSlotsModal('${t.id}', '${esc(t.mode)}', ${cnt}, ${max})">الفرق والسكوادات</button>
+              ${isReg || currentUser?.role === 'admin' ? `<button type="button" class="btn btn-sm" onclick="viewRoomSecret('${t.id}', ${cnt}, ${max})">بيانات الروم</button>` : ''}
             </div>
           </div>
         `;
-      }).join('');
+      }).join('') || '<div class="card muted">لا توجد بطولات حالياً</div>';
     }
 
-    window.decideFriendRequest = async function (id, status) {
+    window.joinTournament = async (tid, fee) => {
+      const { data, error } = await supabase.rpc('register_for_tournament', {
+        p_tournament_id: tid, p_user_id: currentUser.id, p_team_name: 'سكواد 1'
+      });
+      if (error || !data?.ok) return toast(error?.message || data?.error || 'فشل التسجيل', 'err');
+      toast('تم التسجيل وخصم الرسوم');
+      await refreshBalance();
+      await loadTournaments();
+    };
+
+    window.viewRoomSecret = async (tid, cnt, max) => {
+      if (currentUser?.role !== 'admin' && cnt < max) {
+        return toast(`يظهر الروم عند اكتمال العدد (${cnt}/${max})`, 'err');
+      }
+      const { data } = await supabase.rpc('get_room_secret', { p_tournament_id: tid });
+      const row = data?.[0];
+      if (!row?.room_id) return toast('لم يُنشر الروم بعد', 'err');
+      openModal(`<h3>بيانات الروم</h3><p>Room ID: <strong>${esc(row.room_id)}</strong></p><p>Password: <strong>${esc(row.room_password || '-')}</strong></p>`);
+    };
+
+    window.openSlotsModal = async (tid, mode, cnt, max) => {
+      const { data: parts } = await supabase.rpc('get_tournament_participants', { p_tournament_id: tid });
+      const slotsCount = mode === 'solo' ? 1 : (mode === 'duo' ? 50 : 25);
+      const cap = mode === 'solo' ? 100 : (mode === 'duo' ? 2 : 4);
+      const label = mode === 'solo' ? 'قائمة اللاعبين' : (mode === 'duo' ? 'فريق' : 'سكواد');
+
+      let html = `<h3>${label} البطولة (${cnt}/${max})</h3>`;
+      for (let i = 1; i <= slotsCount; i++) {
+        const slotName = mode === 'solo' ? 'سولو' : `${label} ${i}`;
+        const members = (parts || []).filter(p => p.team_name === slotName);
+        if (mode === 'solo' && members.length === 0) continue;
+        html += `<div class="card" style="padding:10px">
+          <div class="row" style="justify-content:space-between">
+            <strong>${esc(slotName)} (${members.length}/${cap})</strong>
+            ${mode !== 'solo' && members.length < cap ? `<button type="button" class="btn btn-sm btn-ok" onclick="pickSlot('${tid}','${esc(slotName)}')">دخول</button>` : ''}
+          </div>
+          <div class="row" style="margin-top:6px">
+            ${members.map(m => `<button type="button" class="btn btn-sm" onclick="openPublicProfile('${m.user_id}')">${esc(m.username)}</button>`).join('')}
+          </div>
+        </div>`;
+      }
+      openModal(html);
+    };
+
+    window.pickSlot = async (tid, slotName) => {
+      const { data, error } = await supabase.rpc('set_my_tournament_slot', { p_tournament_id: tid, p_slot_name: slotName });
+      if (error || !data?.ok) return toast(error?.message || data?.error || 'تعذر التبديل', 'err');
+      toast(`تم الانضمام إلى ${slotName}`);
+      closeModal();
+    };
+
+    // Teams
+    async function loadTeams() {
+      const { data: teams } = await supabase.from('teams').select('*').order('created_at', { ascending: false });
+      const { data: members } = await supabase.from('team_members').select('*');
+      document.getElementById('teamsList').innerHTML = (teams || []).map(t => {
+        const ms = (members || []).filter(m => m.team_id === t.id);
+        const amIn = ms.some(m => m.user_id === currentUser.id);
+        return `<div class="card">
+          <strong>[${esc(t.tag)}] ${esc(t.name)}</strong>
+          <div class="muted">الأعضاء: ${ms.length}</div>
+          <div class="row" style="margin-top:8px">
+            ${amIn
+              ? `<button type="button" class="btn btn-sm btn-danger" onclick="leaveTeam('${t.id}')">خروج من الفريق</button>`
+              : `<button type="button" class="btn btn-sm btn-ok" onclick="joinTeam('${t.id}')">دخول الفريق</button>`}
+          </div>
+        </div>`;
+      }).join('') || '<div class="card muted">لا توجد فرق</div>';
+    }
+
+    window.createTeam = async () => {
+      const name = document.getElementById('newTeamName').value.trim();
+      const tag = document.getElementById('newTeamTag').value.trim();
+      if (!name || !tag) return toast('أدخل الاسم والاختصار', 'err');
+      const { data, error } = await supabase.from('teams').insert({ name, tag, captain_id: currentUser.id }).select().single();
+      if (error) return toast(error.message, 'err');
+      await supabase.from('team_members').insert({ team_id: data.id, user_id: currentUser.id });
+      toast('تم إنشاء الفريق');
+      await loadTeams();
+    };
+    window.joinTeam = async (id) => { await supabase.from('team_members').insert({ team_id: id, user_id: currentUser.id }); await loadTeams(); };
+    window.leaveTeam = async (id) => { await supabase.from('team_members').delete().eq('team_id', id).eq('user_id', currentUser.id); await loadTeams(); };
+
+    // Leaderboard
+    async function loadLeaderboard() {
+      const { data } = await supabase.from('leaderboard_entries').select('*').order('placement', { ascending: true }).limit(50);
+      document.getElementById('leaderboardList').innerHTML = (data || []).map(r => `
+        <div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+          <div><strong>#${r.placement} ${esc(r.player_or_team)}</strong> <span class="muted">Kills: ${r.kills} | Pts: ${r.points}</span></div>
+          <span class="badge">${esc(r.prize_text || '-')}</span>
+        </div>
+      `).join('') || '<div class="muted">لا توجد نتائج بعد</div>';
+    }
+
+    // Wallet
+    window.prepareDepositDial = () => {
+      const amt = Number(document.getElementById('depositAmount').value || 10);
+      const link = document.getElementById('libyanaDialLink');
+      link.href = `tel:*122*0928631093*${amt}%23`;
+      navigator.clipboard?.writeText(`*122*0928631093*${amt}#`).catch(() => {});
+    };
+
+    window.submitDepositRequest = async () => {
+      const amt = Number(document.getElementById('depositAmount').value);
+      if (!amt || amt <= 0) return toast('أدخل مبلغاً صحيحاً', 'err');
+      const { error } = await supabase.from('deposit_requests').insert({ user_id: currentUser.id, amount_lyd: amt, status: 'pending' });
+      if (error) return toast(error.message, 'err');
+      toast('تم إرسال طلب الشحن للمراجعة');
+    };
+
+    window.submitWithdrawal = async () => {
+      const method = document.getElementById('withdrawMethod').value;
+      const amount_lyd = Number(document.getElementById('withdrawAmount').value);
+      const phone = document.getElementById('withdrawPhone').value.trim();
+      if (!amount_lyd || !phone) return toast('أكمل البيانات', 'err');
+      const { error } = await supabase.from('withdrawal_requests').insert({ user_id: currentUser.id, method, amount_lyd, phone, status: 'pending' });
+      if (error) return toast(error.message, 'err');
+      toast('تم إرسال طلب السحب');
+    };
+
+    window.transferBalance = async () => {
+      const recipientId = document.getElementById('transferRecipientId').value.trim();
+      const amount = Number(document.getElementById('transferAmount').value);
+      const { data, error } = await supabase.rpc('transfer_wallet_balance', { p_recipient_id: recipientId, p_amount: amount });
+      if (error || !data?.ok) return toast(error?.message || data?.error || 'فشل التحويل', 'err');
+      toast('تم التحويل بنجاح');
+      await refreshBalance();
+      await loadLedger();
+    };
+
+    async function loadLedger() {
+      const { data } = await supabase.from('wallet_ledger').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(30);
+      document.getElementById('ledgerList').innerHTML = (data || []).map(r => `
+        <div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+          <div>${esc(r.note || r.type)}</div>
+          <strong style="color:${Number(r.amount) >= 0 ? 'var(--ok)' : 'var(--danger)'}">${Number(r.amount) >= 0 ? '+' : ''}${Number(r.amount).toFixed(2)} د.ل</strong>
+        </div>
+      `).join('') || '<div class="muted">لا توجد حركات</div>';
+    }
+
+    // Friends & DMs
+    async function loadFriendsAndRequests() {
+      const { data: reqs } = await supabase.from('friend_requests').select('*').eq('receiver_id', currentUser.id).eq('status', 'pending');
+      const { data: accepted } = await supabase.from('friend_requests').select('*')
+        .or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`).eq('status', 'accepted');
+      const { data: users } = await supabase.from('users').select('id,username');
+      const nameMap = new Map((users || []).map(u => [u.id, u.username]));
+
+      document.getElementById('friendRequestsList').innerHTML = (reqs || []).map(r => `
+        <div class="badge">${esc(nameMap.get(r.sender_id) || 'لاعب')}
+          <button type="button" class="btn btn-sm btn-ok" onclick="respondFriend('${r.id}','accepted')">قبول</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="respondFriend('${r.id}','rejected')">رفض</button>
+        </div>
+      `).join('') || '<span class="muted">لا توجد طلبات صداقة معلقة</span>';
+
+      const friendIds = [...new Set((accepted || []).map(a => a.sender_id === currentUser.id ? a.receiver_id : a.sender_id))];
+      document.getElementById('friendsList').innerHTML = friendIds.map(id => `
+        <button type="button" class="btn btn-sm" onclick="openConversation('${id}')">💬 ${esc(nameMap.get(id) || id)}</button>
+      `).join('') || '<span class="muted">لا يوجد أصدقاء بعد</span>';
+    }
+
+    window.respondFriend = async (id, status) => {
       await supabase.from('friend_requests').update({ status }).eq('id', id);
-      loadFriendRequests();
-      loadDmContacts();
+      await refreshNotifBadge();
+      await loadFriendsAndRequests();
     };
 
-    async function loadDmContacts() {
-      const list = document.getElementById('dmContactsList');
-      const { data: dms } = await supabase
-        .from('direct_messages')
-        .select('sender_id, receiver_id')
-        .or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`)
-        .limit(100);
-      const peerIds = new Set();
-      (dms || []).forEach(m => {
-        if (m.sender_id !== currentUser.id) peerIds.add(m.sender_id);
-        if (m.receiver_id !== currentUser.id) peerIds.add(m.receiver_id);
-      });
-      if (!peerIds.size) {
-        list.innerHTML = '<p style="font-size:12px; color:var(--text-muted);">لا توجد محادثات بعد. افتح ملف أي لاعب واضغط «دردشة خاصة».</p>';
-        return;
-      }
-      const { data: peers } = await supabase.from('users').select('id, username, avatar_url, role').in('id', Array.from(peerIds));
-      list.innerHTML = (peers || []).map(p => {
-        const safe = esc(p.username).replace(/'/g, "\\'");
-        return `
-          <div class="player-row" style="border:1px solid var(--border); padding:8px;" onclick="startDmWith('${p.id}', '${safe}')">
-            ${avatarHtml(p.avatar_url, p.username, 'avatar-sm')}
-            <strong>${esc(p.username)} ${p.role === 'admin' ? '🛡️' : ''}</strong>
-          </div>
-        `;
-      }).join('');
+    async function loadConversations() {
+      const { data: msgs } = await supabase.from('direct_messages').select('*')
+        .or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`).order('created_at', { ascending: false }).limit(100);
+      const { data: users } = await supabase.from('users').select('id,username');
+      const nameMap = new Map((users || []).map(u => [u.id, u.username]));
+      const ids = [...new Set((msgs || []).map(m => m.sender_id === currentUser.id ? m.receiver_id : m.sender_id))];
+      document.getElementById('conversationsList').innerHTML = ids.map(id => `
+        <div class="nav-item ${activeChatPartnerId === id ? 'active' : ''}" onclick="openConversation('${id}')">${esc(nameMap.get(id) || id)}</div>
+      `).join('') || '<div class="muted">لا توجد محادثات</div>';
     }
 
-    async function loadDirectMessages(peerId) {
-      const box = document.getElementById('dmMessagesBox');
-      const { data } = await supabase
-        .from('direct_messages')
-        .select('*')
-        .or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${peerId}),and(sender_id.eq.${peerId},receiver_id.eq.${currentUser.id})`)
-        .order('created_at', { ascending: true })
-        .limit(100);
-      if (!data?.length) { box.innerHTML = '<p style="color:var(--text-muted); font-size:13px;">ابدأ المحادثة الآن!</p>'; return; }
-      box.innerHTML = data.map(m => `
-        <div class="chat-msg ${m.sender_id === currentUser.id ? 'mine' : ''}">
-          <div class="comment-meta">
-            <strong>${m.sender_id === currentUser.id ? 'أنت' : esc(activeDmUsername || 'المرسل')}</strong>
-            <span>• ${new Date(m.created_at).toLocaleTimeString('ar-LY', { hour:'2-digit', minute:'2-digit' })}</span>
-          </div>
-          <div style="font-size:14px;">${esc(m.body)}</div>
-        </div>
-      `).join('');
-      box.scrollTop = box.scrollHeight;
-    }
-
-    window.sendDirectMessage = async function () {
-      const input = document.getElementById('dmInput');
-      const body = input.value.trim();
-      if (!body || !activeDmUserId) return;
-      input.value = '';
-      const { error } = await supabase.from('direct_messages').insert({
-        sender_id: currentUser.id,
-        receiver_id: activeDmUserId,
-        body
-      });
-      if (error) return showMsg('dmStatus', 'تعذر الإرسال: ' + error.message);
-      loadDirectMessages(activeDmUserId);
+    window.openConversation = async (partnerId) => {
+      activeChatPartnerId = partnerId;
+      showPage('messages');
+      const { data: partner } = await supabase.from('users').select('username').eq('id', partnerId).maybeSingle();
+      document.getElementById('activeChatTitle').textContent = `محادثة مع ${partner?.username || 'مستخدم'}`;
+      const { data: msgs } = await supabase.from('direct_messages').select('*')
+        .or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${partnerId}),and(sender_id.eq.${partnerId},receiver_id.eq.${currentUser.id})`)
+        .order('created_at', { ascending: true });
+      document.getElementById('dmThread').innerHTML = (msgs || []).map(m => `
+        <div class="msg-bubble ${m.sender_id === currentUser.id ? 'me' : ''}">${esc(m.body)}</div>
+      `).join('') || '<div class="muted">ابدأ المحادثة</div>';
     };
 
-    // ---------- ملفي الشخصي + رفع الصورة من المعرض ----------
-    window.handleAvatarFileChange = function (e) {
-      const file = e.target.files?.[0];
+    window.sendDirectMessage = async () => {
+      if (!activeChatPartnerId) return toast('اختر محادثة أولاً', 'err');
+      const body = document.getElementById('dmInput').value.trim();
+      if (!body) return;
+      const { error } = await supabase.from('direct_messages').insert({ sender_id: currentUser.id, receiver_id: activeChatPartnerId, body });
+      if (error) return toast(error.message, 'err');
+      document.getElementById('dmInput').value = '';
+      await openConversation(activeChatPartnerId);
+    };
+
+    // Profile & Public Profile
+    function renderProfileForm() {
+      document.getElementById('profileNameTitle').textContent = currentUser.username;
+      document.getElementById('profilePubgIdTitle').textContent = `PUBG ID: ${currentUser.pubg_id || '-'}`;
+      document.getElementById('profPhone').value = currentUser.phone || '';
+      document.getElementById('profEmail').value = currentUser.email || '';
+      document.getElementById('profCity').value = currentUser.city || '';
+      document.getElementById('profPlaystyle').value = currentUser.playstyle || '';
+      document.getElementById('profBio').value = currentUser.bio || '';
+      renderTopbar();
+    }
+
+    window.uploadAvatarFromGallery = async (ev) => {
+      const file = ev.target.files?.[0];
       if (!file) return;
-      if (file.size > 1024 * 1024) return showMsg('profileStatus', 'حجم الصورة كبير، اختر صورة أقل من 1MB.', 'error');
       const reader = new FileReader();
       reader.onload = async () => {
-        const dataUrl = reader.result;
-        const { data, error } = await supabase
-          .from('users')
-          .update({ avatar_url: dataUrl })
-          .eq('id', currentUser.id)
-          .select()
-          .single();
-        if (error) return showMsg('profileStatus', 'تعذر حفظ الصورة: ' + error.message, 'error');
-        currentUser = data;
-        updateHeaderUser(data);
-        loadMyProfile();
-        showMsg('profileStatus', 'تم تحديث صورة ملفك الشخصي بنجاح!', 'success');
+        const avatar_url = String(reader.result);
+        const { error } = await supabase.from('users').update({ avatar_url }).eq('id', currentUser.id);
+        if (error) return toast(error.message, 'err');
+        currentUser.avatar_url = avatar_url;
+        renderTopbar();
+        toast('تم تحديث الصورة الشخصية');
       };
       reader.readAsDataURL(file);
     };
 
-    async function loadMyProfile() {
-      if (!currentUser?.id) return;
-      refreshBalance();
-      const { data, error } = await supabase.rpc('get_public_profile', { p_user_id: currentUser.id });
-      if (error || !data?.ok) return;
+    window.saveProfile = async () => {
+      const payload = {
+        phone: document.getElementById('profPhone').value.trim(),
+        email: document.getElementById('profEmail').value.trim(),
+        city: document.getElementById('profCity').value.trim(),
+        playstyle: document.getElementById('profPlaystyle').value,
+        bio: document.getElementById('profBio').value.trim()
+      };
+      const { error } = await supabase.from('users').update(payload).eq('id', currentUser.id);
+      if (error) return toast(error.message, 'err');
+      Object.assign(currentUser, payload);
+      toast('تم حفظ بيانات الملف الشخصي');
+    };
 
+    async function loadMyMatches() {
+      const { data } = await supabase.rpc('get_public_profile', { p_user_id: currentUser.id });
+      const matches = data?.matches || [];
+      document.getElementById('myMatchesList').innerHTML = matches.map(m => `
+        <div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+          <div><strong>${esc(m.title)}</strong> <span class="muted">(${esc(m.team_name || m.mode)})</span></div>
+          ${m.replay_url ? `<a class="btn btn-sm btn-primary" href="${esc(m.replay_url)}" target="_blank">▶ مشاهدة</a>` : '<span class="muted">-</span>'}
+        </div>
+      `).join('') || '<div class="muted">لا توجد مباريات بعد</div>';
+    }
+
+    window.openPublicProfile = async (userId) => {
+      const { data } = await supabase.rpc('get_public_profile', { p_user_id: userId });
+      if (!data?.ok) return toast('تعذر فتح الملف', 'err');
       const p = data.profile;
-      const matches = data.matches || [];
-      document.getElementById('profUsername').textContent = p.username || 'اللاعب';
-      document.getElementById('profMeta').textContent = `PUBG ID: ${p.pubg_id || '-'}${p.city ? ' | ' + p.city : ''}`;
-      document.getElementById('profBadges').innerHTML = renderBadges(p);
-      document.getElementById('profBioDisplay').textContent = p.bio || 'أضف سيرة ذاتية تعرّف بها عن نفسك وأسلوب لعبك.';
-      document.getElementById('statTournaments').textContent = p.tournaments_count || 0;
-      document.getElementById('statWins').textContent = p.wins_total || 0;
-      document.getElementById('statKills').textContent = p.kills_total || 0;
-      document.getElementById('statTeams').textContent = p.teams_count || 0;
-
-      const av = document.getElementById('profAvatar');
-      if (p.avatar_url && (/^https?:\/\//i.test(p.avatar_url) || /^data:image\//i.test(p.avatar_url))) {
-        av.innerHTML = `<img src="${esc(p.avatar_url)}" alt="" />`;
-      } else {
-        av.textContent = (p.username || 'P').slice(0, 1).toUpperCase();
-      }
-
-      document.getElementById('editPubgId').value = p.pubg_id || '';
-      document.getElementById('editPhone').value = currentUser.phone || '';
-      document.getElementById('editEmail').value = currentUser.email || '';
-      document.getElementById('editPlaystyle').value = p.playstyle || '';
-      document.getElementById('editCity').value = p.city || '';
-      document.getElementById('editBio').value = p.bio || '';
-
-      const tbody = document.getElementById('myMatchesBody');
-      if (!matches.length) {
-        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted);">لم تشارك في أي بطولة بعد</td></tr>';
-      } else {
-        tbody.innerHTML = matches.map(m => `
-          <tr>
-            <td><strong>${esc(m.title)}</strong></td>
-            <td>${modeLabel(m.mode)}</td>
-            <td>${esc(m.team_name || '-')}</td>
-            <td>${new Date(m.created_at).toLocaleDateString('ar-LY')}</td>
-            <td>${m.replay_url ? `<a href="${esc(m.replay_url)}" target="_blank" class="btn btn-primary btn-sm">▶ مشاهدة</a>` : '<span style="color:var(--text-muted); font-size:12px;">غير متاح</span>'}</td>
-          </tr>
-        `).join('');
-      }
-    }
-
-    window.saveMyProfile = async function () {
-      const pubg_id = document.getElementById('editPubgId').value.trim();
-      const phone = document.getElementById('editPhone').value.trim();
-      const email = document.getElementById('editEmail').value.trim().toLowerCase();
-      const playstyle = document.getElementById('editPlaystyle').value;
-      const city = document.getElementById('editCity').value.trim();
-      const bio = document.getElementById('editBio').value.trim();
-
-      const { data, error } = await supabase
-        .from('users')
-        .update({ pubg_id, phone, email, playstyle, city, bio })
-        .eq('id', currentUser.id)
-        .select()
-        .single();
-      if (error) return showMsg('profileStatus', 'تعذر الحفظ: ' + error.message, 'error');
-      currentUser = data;
-      updateHeaderUser(data);
-      showMsg('profileStatus', 'تم حفظ بيانات ملفك الشخصي بنجاح!', 'success');
-      loadMyProfile();
+      openModal(`
+        <h3>${esc(p.username)}</h3>
+        <div class="muted">PUBG ID: ${esc(p.pubg_id || '-')} | الدور: ${esc(p.playstyle || '-')} | المدينة: ${esc(p.city || '-')}</div>
+        <p>${esc(p.bio || 'لا توجد سيرة ذاتية')}</p>
+        <div class="row">
+          ${userId !== currentUser.id ? `
+            <button type="button" class="btn btn-sm btn-ok" onclick="sendFriendRequest('${userId}')">➕ إضافة صديق</button>
+            <button type="button" class="btn btn-sm btn-primary" onclick="closeModal();openConversation('${userId}')">💬 دردشة خاصة</button>
+          ` : ''}
+          <button type="button" class="btn btn-sm" onclick="document.getElementById('transferRecipientId').value='${userId}';closeModal();showPage('wallet')">💸 إرسال أموال</button>
+        </div>
+      `);
     };
 
-    window.changePasswordInProfile = async function () {
-      const p1 = document.getElementById('profNewPass').value;
-      const p2 = document.getElementById('profConfirmPass').value;
-      if (!p1 || p1.length < 6) return showMsg('profPassStatus', 'كلمة المرور يجب أن تكون 6 أحرف أو أكثر.', 'error');
-      if (p1 !== p2) return showMsg('profPassStatus', 'كلمتا المرور غير متطابقتين.', 'error');
-      const { error } = await supabase.auth.updateUser({ password: p1 });
-      if (error) return showMsg('profPassStatus', 'خطأ: ' + error.message, 'error');
-      document.getElementById('profNewPass').value = '';
-      document.getElementById('profConfirmPass').value = '';
-      showMsg('profPassStatus', 'تم تحديث كلمة المرور بنجاح!', 'success');
+    window.sendFriendRequest = async (receiverId) => {
+      const { error } = await supabase.from('friend_requests').insert({ sender_id: currentUser.id, receiver_id: receiverId });
+      if (error) return toast('تم إرسال الطلب مسبقاً أو تعذر الإرسال', 'err');
+      toast('تم إرسال طلب الصداقة');
     };
 
-    // ---------- المحفظة ----------
-    window.copyCode = function () {
-      const amount = Number(document.getElementById('amount').value || 3);
-      const code = `*122*${TARGET_PHONE}*${amount}#`;
-      navigator.clipboard?.writeText(code).catch(() => {});
-      document.getElementById('codeBox').textContent = `كود التحويل: ${code}`;
-    };
-
-    window.openLibyanaDialer = function () {
-      const amount = Number(document.getElementById('amount').value);
-      if (!amount || amount < 1 || amount > 50) return showMsg('depositStatus', 'أدخل مبلغاً بين 1 و 50 د.ل');
-      pendingDepositAmount = amount;
-      copyCode();
-      document.getElementById('confirmSentBtn').style.display = 'inline-flex';
-      showMsg('depositStatus', 'جاري فتح لوحة الاتصال لإتمام التحويل... بعد الإرسال ارجع واضغط زر «أرسلت المبلغ».', 'success');
-      window.location.href = `tel:*122*${TARGET_PHONE}*${amount}%23`;
-    };
-
-    window.confirmDepositSent = async function () {
-      const amount = pendingDepositAmount || Number(document.getElementById('amount').value);
-      if (!amount || amount < 1 || amount > 50) return showMsg('depositStatus', 'أدخل مبلغاً صحيحاً');
-      const { error } = await supabase.from('deposit_requests').insert({ user_id: currentUser.id, amount_lyd: amount, status: 'pending' });
-      if (error) return showMsg('depositStatus', 'تعذر تسجيل الطلب: ' + error.message);
-      document.getElementById('confirmSentBtn').style.display = 'none';
-      pendingDepositAmount = null;
-      showMsg('depositStatus', 'تم رفع طلب الشحن إلى لوحة الأدمن بنجاح. سيتم اعتماد الرصيد فور التحقق.', 'success');
-      loadDepositHistory();
-    };
-
-    window.requestWithdrawal = async function () {
-      const method = document.getElementById('withdrawMethod').value;
-      const amount = Number(document.getElementById('withdrawAmount').value);
-      const phone = document.getElementById('withdrawPhone').value.trim();
-      if (!amount || amount < 1) return showMsg('withdrawStatus', 'أدخل مبلغاً صحيحاً للسحب');
-      if (!phone) return showMsg('withdrawStatus', 'أدخل رقم الهاتف / المحفظة / PUBG ID');
-      const { error } = await supabase.from('withdrawal_requests').insert({ user_id: currentUser.id, amount_lyd: amount, phone, method, status: 'pending' });
-      if (error) return showMsg('withdrawStatus', 'تعذر إرسال طلب السحب: ' + error.message);
-      document.getElementById('withdrawAmount').value = '';
-      showMsg('withdrawStatus', 'تم إرسال طلب السحب إلى لوحة الأدمن بنجاح.', 'success');
-    };
-
-    async function loadDepositHistory() {
-      const tbody = document.getElementById('depositHistory');
-      const { data } = await supabase.from('deposit_requests').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
-      if (!data?.length) { tbody.innerHTML = '<tr><td colspan="4" style="color:var(--text-muted);">لا توجد طلبات</td></tr>'; return; }
-      tbody.innerHTML = data.map(r => `<tr><td>${r.amount_lyd} د.ل</td><td><span class="badge badge-${r.status === 'approved' ? 'open' : r.status === 'rejected' ? 'rejected' : 'pending'}">${esc(r.status)}</span></td><td>${esc(r.admin_reply || '-')}</td><td>${new Date(r.created_at).toLocaleDateString('ar-LY')}</td></tr>`).join('');
-    }
-
-    async function loadLedger() {
-      const tbody = document.getElementById('ledgerBody');
-      const { data } = await supabase.from('wallet_ledger').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
-      if (!data?.length) { tbody.innerHTML = '<tr><td colspan="4" style="color:var(--text-muted);">لا توجد حركات مالية بعد</td></tr>'; return; }
-      tbody.innerHTML = data.map(row => {
-        const amt = Number(row.amount ?? row.amount_lyd ?? 0);
-        return `<tr><td>${esc(row.type)}</td><td style="color:${amt >= 0 ? 'var(--success)' : 'var(--danger)'}; font-weight:700;">${amt >= 0 ? '+' : ''}${amt} د.ل</td><td>${esc(row.note || '-')}</td><td>${new Date(row.created_at).toLocaleDateString('ar-LY')}</td></tr>`;
-      }).join('');
-    }
-
-    // ---------- البطولات والفرق والدردشة ----------
-    window.joinTournament = async function (tournamentId, fee) {
-      if (!currentUser?.id) return;
-      showMsg('roomsStatus', 'جاري التسجيل وخصم الرسوم...', 'success');
-      const { data, error } = await supabase.rpc('register_for_tournament', {
-        p_tournament_id: tournamentId,
-        p_user_id: currentUser.id
-      });
-      if (error) return showMsg('roomsStatus', 'خطأ: ' + error.message, 'error');
-      if (data && data.ok === false) return showMsg('roomsStatus', data.error || 'تعذر التسجيل', 'error');
-      showMsg('roomsStatus', `تم تسجيلك بنجاح وخصم ${fee} د.ل!`, 'success');
-      refreshBalance();
-      loadRooms();
-    };
-
-    async function loadRooms() {
-      const grid = document.getElementById('roomsGrid');
-      const { data: tours, error } = await supabase
-        .from('tournaments')
-        .select('id, title, mode, entry_fee, prize_pool, status, max_players, replay_url, created_at')
-        .order('created_at', { ascending: false });
-      if (error) { grid.innerHTML = `<div class="card">تعذر تحميل البطولات: ${esc(error.message)}</div>`; return; }
-      if (!tours?.length) { grid.innerHTML = '<div class="card">لا توجد بطولات متاحة حالياً.</div>'; return; }
-
-      const { data: regs } = await supabase
-        .from('tournament_registrations')
-        .select('tournament_id, team_name')
-        .eq('user_id', currentUser.id)
-        .eq('status', 'registered');
-      const joinedSet = new Set((regs || []).map(r => r.tournament_id));
-      const mySlotMap = {};
-      (regs || []).forEach(r => { mySlotMap[r.tournament_id] = r.team_name || ''; });
-
-      const countMap = {};
-      const { data: counts } = await supabase.rpc('get_tournament_counts');
-      (counts || []).forEach(c => { countMap[c.tournament_id] = Number(c.registered_count || 0); });
-
-      const secretMap = {};
-      if (joinedSet.size > 0 || currentUser.role === 'admin') {
-        const targetIds = currentUser.role === 'admin' ? tours.map(t => t.id) : Array.from(joinedSet);
-        const { data: secrets } = await supabase
-          .from('room_secrets')
-          .select('tournament_id, room_id, room_password')
-          .in('tournament_id', targetIds);
-        (secrets || []).forEach(s => { secretMap[s.tournament_id] = s; });
-      }
-
-      grid.innerHTML = tours.map(t => {
-        const joined = joinedSet.has(t.id);
-        const secret = secretMap[t.id];
-        const count = countMap[t.id] || 0;
-        const maxPlayers = Number(t.max_players || 100);
-        const isFull = count >= maxPlayers;
-        const mySlot = mySlotMap[t.id];
-        const safeTitle = esc(t.title).replace(/'/g, "\\'");
-
-        return `
-          <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <h3>${esc(t.title)}</h3>
-              <span class="badge badge-open">${modeLabel(t.mode)} • ${esc(t.status || 'open')}</span>
-            </div>
-            <p style="color:var(--text-muted); font-size:13px;">الرسوم: <strong>${t.entry_fee} د.ل</strong> | الجائزة: <strong>${esc(t.prize_pool || '-')}</strong></p>
-            <p style="font-size:13px; margin-top:6px;">المشاركون: <strong style="color:${isFull ? 'var(--success)' : 'var(--warning)'};">${count} / ${maxPlayers}</strong> لاعب</p>
-            ${joined && mySlot ? `<p style="font-size:12px; color:#93c5fd; margin-top:4px;">فريقك الحالي: <strong>${esc(mySlot)}</strong></p>` : ''}
-            ${currentUser.role === 'admin' ? `<p style="font-size:11px; color:var(--text-muted); margin-top:6px;">ID: ${esc(t.id)}</p>` : ''}
-            ${joined ? `
-              <button class="btn btn-success" style="margin-top:12px;">✅ تم التسجيل في البطولة</button>
-              <button class="btn btn-secondary" style="margin-top:8px;" onclick="openParticipantsModal('${t.id}', '${safeTitle}', '${t.mode}', ${maxPlayers}, true)">👥 ${t.mode === 'solo' ? 'عرض جميع المشاركين' : 'عرض الفرق والدردشة'}</button>
-              ${(isFull || currentUser.role === 'admin') ? `
-                <div class="room-creds">Room ID: <strong>${esc(secret?.room_id || 'قريباً')}</strong> | Password: <strong>${esc(secret?.room_password || 'قريباً')}</strong></div>
-              ` : `
-                <div class="room-creds" style="border-color:var(--warning); color:#fde68a;">⏳ سيظهر Room ID و Password تلقائياً عند اكتمال العدد (${maxPlayers} لاعب).</div>
-              `}
-            ` : `
-              <button class="btn btn-primary" style="margin-top:12px;" onclick="joinTournament('${t.id}', ${t.entry_fee})" ${isFull ? 'disabled' : ''}>${isFull ? 'البطولة مكتملة' : `انضمام للروم وخصم ${t.entry_fee} د.ل`}</button>
-              <button class="btn btn-secondary" style="margin-top:8px;" onclick="openParticipantsModal('${t.id}', '${safeTitle}', '${t.mode}', ${maxPlayers}, false)">👥 معاينة ${t.mode === 'solo' ? 'المشاركين' : 'الفرق'}</button>
-              ${currentUser.role === 'admin' && (secret?.room_id || secret?.room_password) ? `
-                <div class="room-creds">معاينة الأدمن — Room ID: <strong>${esc(secret?.room_id || '-')}</strong> | Password: <strong>${esc(secret?.room_password || '-')}</strong></div>
-              ` : ''}
-            `}
-          </div>
-        `;
-      }).join('');
-    }
-
-    window.closeParticipantsModal = function () { document.getElementById('participantsModal').style.display = 'none'; };
-    window.switchPmTab = function (tab) {
-      const isSlots = tab === 'slots';
-      document.getElementById('pmTabSlots').classList.toggle('active', isSlots);
-      document.getElementById('pmTabChat').classList.toggle('active', !isSlots);
-      document.getElementById('pmContent').style.display = isSlots ? 'block' : 'none';
-      document.getElementById('pmChatSection').style.display = isSlots ? 'none' : 'block';
-      if (!isSlots) loadSquadChat();
-    };
-
-    window.openParticipantsModal = async function (tournamentId, title, mode, maxPlayers, isJoined) {
-      activeModalTournamentId = tournamentId;
-      activeModalSlotName = null;
-      const modal = document.getElementById('participantsModal');
-      const content = document.getElementById('pmContent');
-      document.getElementById('pmTitle').textContent = `${title} — ${mode === 'solo' ? 'قائمة المشاركين' : 'الفرق والسكوادات'}`;
-      document.getElementById('pmSub').textContent = mode === 'solo' ? `نمط سولو • السعة: ${maxPlayers} لاعب` : `نمط ${modeLabel(mode)} • اختر فريقك والدردشة معه.`;
-      document.getElementById('pmStatus').className = 'status-msg';
-      document.getElementById('pmTabs').style.display = 'none';
-      document.getElementById('pmContent').style.display = 'block';
-      document.getElementById('pmChatSection').style.display = 'none';
-      content.innerHTML = 'جاري تحميل قائمة المشاركين...';
-      modal.style.display = 'flex';
-
-      const { data: list, error } = await supabase.rpc('get_tournament_participants', { p_tournament_id: tournamentId });
-      if (error) { content.innerHTML = `<div class="status-msg error" style="display:block;">تعذر تحميل المشاركين: ${esc(error.message)}</div>`; return; }
-      const players = list || [];
-      const me = players.find(p => p.user_id === currentUser.id);
-      if (me && me.team_name && mode !== 'solo') {
-        activeModalSlotName = me.team_name;
-        document.getElementById('pmTabs').style.display = 'flex';
-        document.getElementById('pmTabSlots').classList.add('active');
-        document.getElementById('pmTabChat').classList.remove('active');
-      }
-
-      if (mode === 'solo') {
-        if (!players.length) { content.innerHTML = '<p style="color:var(--text-muted);">لا يوجد مشاركون بعد.</p>'; return; }
-        content.innerHTML = `<table><thead><tr><th>#</th><th>اللاعب</th><th>PUBG ID</th></tr></thead><tbody>${players.map((p, i) => `<tr><td>${i + 1}</td><td><div class="player-row" onclick="openPublicProfile('${p.user_id}')">${avatarHtml(p.avatar_url, p.username, 'avatar-sm')}<strong>${esc(p.username)}</strong>${p.user_id === currentUser.id ? '<span class="badge badge-open">أنت</span>' : ''}</div></td><td>${esc(p.pubg_id || '-')}</td></tr>`).join('')}</tbody></table>`;
-        return;
-      }
-
-      const cap = mode === 'duo' ? 2 : 4;
-      const totalSlots = Math.max(1, Math.ceil(maxPlayers / cap));
-      const labelPrefix = mode === 'duo' ? 'فريق' : 'سكواد';
-      const bySlot = {};
-      players.forEach(p => { const key = p.team_name || 'بدون فريق'; (bySlot[key] = bySlot[key] || []).push(p); });
-      const cards = [];
-      for (let i = 1; i <= totalSlots; i++) {
-        const slotName = `${labelPrefix} ${i}`;
-        const members = bySlot[slotName] || [];
-        const hasMe = members.some(m => m.user_id === currentUser.id);
-        const full = members.length >= cap;
-        cards.push(`<div class="slot-card ${hasMe ? 'mine' : ''}"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;"><strong>${slotName}</strong><span style="font-size:12px; color:${full ? 'var(--danger)' : 'var(--success)'};">${members.length}/${cap}</span></div>${members.length ? members.map(m => `<div class="slot-player" onclick="openPublicProfile('${m.user_id}')">${avatarHtml(m.avatar_url, m.username, 'avatar-sm')}<span>${esc(m.username)}</span></div>`).join('') : '<div class="slot-player" style="cursor:default;">فارغ</div>'}${isJoined ? (hasMe ? `<button class="btn btn-success btn-sm" style="width:100%; margin-top:8px;">فريقك الحالي</button>` : (!full ? `<button class="btn btn-primary btn-sm" style="width:100%; margin-top:8px;" onclick="chooseSlot('${tournamentId}', '${slotName}', '${title}', '${mode}', ${maxPlayers})">دخول هذا الفريق</button>` : `<button class="btn btn-secondary btn-sm" style="width:100%; margin-top:8px;" disabled>ممتلئ</button>`)) : ''}</div>`);
-      }
-      content.innerHTML = `<div class="slot-grid">${cards.join('')}</div>`;
-    };
-
-    window.chooseSlot = async function (tournamentId, slotName, title, mode, maxPlayers) {
-      const { data, error } = await supabase.rpc('set_my_tournament_slot', { p_tournament_id: tournamentId, p_slot_name: slotName });
-      if (error || (data && data.ok === false)) return showMsg('pmStatus', error?.message || data?.error || 'تعذر اختيار الفريق', 'error');
-      showMsg('pmStatus', `تم وضعك في ${slotName} بنجاح!`, 'success');
-      loadRooms();
-      openParticipantsModal(tournamentId, title, mode, maxPlayers, true);
-    };
-
-    async function loadSquadChat() {
-      const box = document.getElementById('squadChatMessages');
-      if (!activeModalTournamentId || !activeModalSlotName) return;
-      const { data } = await supabase.from('squad_chat_messages').select('*').eq('tournament_id', activeModalTournamentId).eq('slot_name', activeModalSlotName).order('created_at', { ascending: true }).limit(100);
-      if (!data?.length) { box.innerHTML = `<p style="color:var(--text-muted); font-size:13px;">لا توجد رسائل في ${esc(activeModalSlotName)} بعد.</p>`; return; }
-      box.innerHTML = data.map(m => `<div class="chat-msg ${m.user_id === currentUser.id ? 'mine' : ''}"><div class="comment-meta">${avatarHtml(m.avatar_url, m.author_name, 'avatar-sm')}<strong>${esc(m.author_name)}</strong></div><div style="font-size:14px;">${esc(m.body)}</div></div>`).join('');
-      box.scrollTop = box.scrollHeight;
-    }
-
-    window.sendSquadMessage = async function () {
-      const input = document.getElementById('squadChatInput');
-      const body = input.value.trim();
-      if (!body || !activeModalTournamentId || !activeModalSlotName) return;
-      input.value = '';
-      await supabase.from('squad_chat_messages').insert({ tournament_id: activeModalTournamentId, slot_name: activeModalSlotName, user_id: currentUser.id, author_name: currentUser.username, avatar_url: currentUser.avatar_url || null, body });
-      loadSquadChat();
-    };
-
-    // ---------- باقي الأقسام ----------
-    async function loadComments() {
-      const list = document.getElementById('commentsList');
-      const { data } = await supabase.from('tournament_comments').select('*').order('created_at', { ascending: false }).limit(20);
-      if (!data?.length) { list.innerHTML = '<p style="color:var(--text-muted); font-size:13px;">لا توجد تعليقات بعد.</p>'; return; }
-      list.innerHTML = data.map(c => `<div class="comment-item"><div class="comment-meta">${esc(c.author_name || 'لاعب')} • ${new Date(c.created_at).toLocaleString('ar-LY')}</div><div>${esc(c.body)}</div></div>`).join('');
-    }
-    window.addComment = async function () {
-      const body = document.getElementById('commentBody').value.trim();
-      if (!body) return;
-      await supabase.from('tournament_comments').insert({ user_id: currentUser.id, author_name: currentUser.username, body });
-      document.getElementById('commentBody').value = '';
-      loadComments();
-    };
-
-    window.switchLbTab = function (mode, el) {
-      currentLbMode = mode;
-      document.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
-      el.classList.add('active');
-      loadLeaderboard();
-    };
-    async function loadLeaderboard() {
-      const tbody = document.getElementById('leaderboardBody');
-      let q = supabase.from('leaderboard_entries').select('*');
-      if (currentLbMode === 'squad') q = q.eq('mode', 'squad').order('points', { ascending: false });
-      else if (currentLbMode === 'solo') q = q.eq('mode', 'solo').order('points', { ascending: false });
-      else if (currentLbMode === 'kills') q = q.order('kills', { ascending: false });
-      else q = q.eq('user_id', currentUser.id).order('created_at', { ascending: false });
-      const { data } = await q.limit(30);
-      if (!data?.length) { tbody.innerHTML = '<tr><td colspan="6" style="color:var(--text-muted);">لا توجد نتائج منشورة بعد</td></tr>'; return; }
-      tbody.innerHTML = data.map((r, i) => `<tr><td>${i + 1}</td><td><strong>${esc(r.player_or_team)}</strong></td><td>#${r.placement}</td><td>${r.kills}</td><td>${r.points}</td><td>${esc(r.prize_text || '-')}</td></tr>`).join('');
-    }
-
-    window.createTeam = async function () {
-      const name = document.getElementById('teamName').value.trim();
-      const members = document.getElementById('teamMembers').value.trim();
-      if (!name) return showMsg('teamStatus', 'أدخل اسم الفريق');
-      const { error } = await supabase.from('teams').insert({ captain_id: currentUser.id, name, members: members || null });
-      if (error) return showMsg('teamStatus', 'خطأ: ' + error.message);
-      document.getElementById('teamName').value = '';
-      document.getElementById('teamMembers').value = '';
-      showMsg('teamStatus', 'تم إنشاء الفريق بنجاح', 'success');
-      loadTeams();
-    };
-    async function loadTeams() {
-      const grid = document.getElementById('teamsGrid');
-      const { data } = await supabase.from('teams').select('*').order('created_at', { ascending: false });
-      if (!data?.length) { grid.innerHTML = '<div class="card">لا توجد فرق مسجلة بعد.</div>'; return; }
-      grid.innerHTML = data.map(t => `<div class="card"><h3>${esc(t.name)}</h3><p style="color:var(--text-muted); font-size:13px; margin-top:6px;">الأعضاء: ${esc(t.members || 'مفتوح للانضمام')}</p></div>`).join('');
-    }
-
-    window.submitTicket = async function () {
+    // Support
+    window.submitTicket = async () => {
       const subject = document.getElementById('ticketSubject').value.trim();
       const message = document.getElementById('ticketMessage').value.trim();
-      if (!subject || !message) return showMsg('ticketStatus', 'أدخل الموضوع والتفاصيل');
+      if (!subject || !message) return toast('أكمل الحقول', 'err');
       const { error } = await supabase.from('support_tickets').insert({ user_id: currentUser.id, subject, message });
-      if (error) return showMsg('ticketStatus', 'خطأ: ' + error.message);
-      document.getElementById('ticketSubject').value = '';
-      document.getElementById('ticketMessage').value = '';
-      showMsg('ticketStatus', 'تم إرسال التذكرة إلى لوحة الأدمن بنجاح', 'success');
-      loadTickets();
+      if (error) return toast(error.message, 'err');
+      toast('تم إرسال التذكرة');
+      await loadMyTickets();
     };
-    async function loadTickets() {
+
+    async function loadMyTickets() {
       const { data } = await supabase.from('support_tickets').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
-      const el = document.getElementById('ticketsList');
-      if (!data?.length) { el.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">لا توجد تذاكر سابقة.</p>'; return; }
-      el.innerHTML = data.map(t => `<div class="comment-item"><div class="comment-meta">${esc(t.subject)} • <span class="badge badge-pending">${esc(t.status)}</span></div><div>${esc(t.message)}</div>${t.admin_reply ? `<div style="margin-top:6px; font-size:13px; color:#6ee7b7;">رد الإدارة: ${esc(t.admin_reply)}</div>` : ''}</div>`).join('');
+      document.getElementById('myTicketsList').innerHTML = (data || []).map(t => `
+        <div class="card" style="padding:10px">
+          <strong>${esc(t.subject)}</strong> <span class="badge">${esc(t.status)}</span>
+          <div class="muted">${esc(t.message)}</div>
+          ${t.admin_reply ? `<div style="margin-top:6px;color:var(--ok)">رد الإدارة: ${esc(t.admin_reply)}</div>` : ''}
+        </div>
+      `).join('') || '<div class="muted">لا توجد تذاكر</div>';
     }
 
-    // ---------- لوحة الأدمن ----------
-    window.adminCreateTournament = async function () {
+    // Admin Hub
+    window.adminCreateTournament = async () => {
       const title = document.getElementById('admTitle').value.trim();
       const mode = document.getElementById('admMode').value;
       const entry_fee = Number(document.getElementById('admFee').value || 0);
       const prize_pool = document.getElementById('admPrize').value.trim();
+      const max_players = Number(document.getElementById('admMax').value || 100);
       const room_id = document.getElementById('admRoomId').value.trim();
       const room_password = document.getElementById('admRoomPass').value.trim();
-      const replay_url = document.getElementById('admReplayUrl').value.trim() || null;
-      if (!title) return showMsg('adminStatus', 'أدخل عنوان البطولة');
-
-      const { data: created, error } = await supabase.from('tournaments').insert({ title, mode, entry_fee, prize_pool, replay_url, status: 'open' }).select('id').single();
-      if (error) return showMsg('adminStatus', 'خطأ: ' + error.message);
+      const { data, error } = await supabase.from('tournaments').insert({ title, mode, entry_fee, prize_pool, max_players, status: 'open' }).select().single();
+      if (error) return toast(error.message, 'err');
       if (room_id || room_password) {
-        await supabase.from('room_secrets').upsert({ tournament_id: created.id, room_id, room_password, updated_at: new Date().toISOString() });
+        await supabase.from('room_secrets').upsert({ tournament_id: data.id, room_id, room_password });
       }
-      showMsg('adminStatus', 'تمت إضافة البطولة بنجاح', 'success');
-      loadRooms();
+      toast('تم نشر البطولة');
+      await loadTournaments();
     };
 
-    window.adminUpdateRoom = async function () {
-      const id = document.getElementById('updTourId').value.trim();
-      const room_id = document.getElementById('updRoomId').value.trim();
-      const room_password = document.getElementById('updRoomPass').value.trim();
-      const replay_url = document.getElementById('updReplayUrl').value.trim();
-      if (!id) return showMsg('adminStatus', 'أدخل ID البطولة');
-      const { error } = await supabase.from('room_secrets').upsert({ tournament_id: id, room_id, room_password, updated_at: new Date().toISOString() });
-      if (replay_url) await supabase.from('tournaments').update({ replay_url }).eq('id', id);
-      if (error) showMsg('adminStatus', 'خطأ: ' + error.message);
-      else { showMsg('adminStatus', 'تم تحديث بيانات الروم بنجاح', 'success'); loadRooms(); }
-    };
+    async function loadAdminHub() {
+      const { data: deps } = await supabase.rpc('admin_get_pending_deposits');
+      document.getElementById('adminDepositsList').innerHTML = (deps || []).map(d => `
+        <div class="card" style="padding:10px">
+          <div><strong>${esc(d.username)}</strong> | هاتف: ${esc(d.phone || '-')} | المبلغ: ${d.amount_lyd} د.ل <span class="muted">(${d.user_id})</span></div>
+          <input id="rep-dep-${d.id}" placeholder="رد اختياري..." style="margin:6px 0" />
+          <div class="row">
+            <button type="button" class="btn btn-sm btn-ok" onclick="decideDeposit('${d.id}','${d.user_id}',${d.amount_lyd},'approved')">اعتماد</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="decideDeposit('${d.id}','${d.user_id}',${d.amount_lyd},'rejected')">رفض</button>
+          </div>
+        </div>
+      `).join('') || '<div class="muted">لا توجد طلبات شحن معلقة</div>';
 
-    window.adminAddLeaderboardEntry = async function () {
-      const player_or_team = document.getElementById('lbName').value.trim();
-      const mode = document.getElementById('lbMode').value;
-      const placement = Number(document.getElementById('lbPlace').value || 1);
-      const kills = Number(document.getElementById('lbKills').value || 0);
-      const points = Number(document.getElementById('lbPoints').value || 0);
-      const prize_text = document.getElementById('lbPrize').value.trim();
-      if (!player_or_team) return showMsg('adminStatus', 'أدخل اسم اللاعب أو الفريق');
-      const { error } = await supabase.from('leaderboard_entries').insert({ player_or_team, mode, placement, kills, points, prize_text });
-      if (error) return showMsg('adminStatus', 'خطأ: ' + error.message);
-      document.getElementById('lbName').value = '';
-      showMsg('adminStatus', 'تم نشر النتيجة في لوحة الترتيب بنجاح!', 'success');
-    };
+      const { data: wds } = await supabase.rpc('admin_get_pending_withdrawals');
+      document.getElementById('adminWithdrawalsList').innerHTML = (wds || []).map(w => `
+        <div class="card" style="padding:10px">
+          <div><strong>${esc(w.username)}</strong> | ${esc(w.method)} | هاتف: ${esc(w.phone)} | المطلوب: ${w.amount_lyd} د.ل | رصيده: ${w.current_balance} د.ل</div>
+          <input id="rep-wd-${w.id}" placeholder="رد اختياري..." style="margin:6px 0" />
+          <div class="row">
+            <button type="button" class="btn btn-sm btn-ok" onclick="decideWithdrawal('${w.id}','${w.user_id}','approved')">تم التحويل</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="decideWithdrawal('${w.id}','${w.user_id}','rejected')">رفض</button>
+          </div>
+        </div>
+      `).join('') || '<div class="muted">لا توجد طلبات سحب معلقة</div>';
 
-    window.adminReplyToUser = async function (table, rowId, userId, label) {
-      const text = prompt(`اكتب ردك للاعب بخصوص (${label}):`);
-      if (!text || !text.trim()) return;
-      await supabase.from(table).update({ admin_reply: text.trim() }).eq('id', rowId);
-      await supabase.from('direct_messages').insert({
-        sender_id: currentUser.id,
-        receiver_id: userId,
-        body: `[رد الإدارة - ${label}]: ${text.trim()}`,
-        is_system: true
-      });
-      showMsg('adminStatus', 'تم إرسال الرد للاعب ووصل إلى رسائله الخاصة!', 'success');
-      if (table === 'deposit_requests') loadAdminDeposits();
-      if (table === 'withdrawal_requests') loadAdminWithdrawals();
-      if (table === 'support_tickets') loadAdminTickets();
-    };
-
-    async function loadAdminDeposits() {
-      const tbody = document.getElementById('adminDepositsBody');
-      const { data } = await supabase.rpc('admin_get_pending_deposits');
-      if (!data?.length) { tbody.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted);">لا توجد طلبات معلّقة</td></tr>'; return; }
-      tbody.innerHTML = data.map(r => `
-        <tr>
-          <td><strong>${esc(r.username || '-')}</strong><div style="font-size:11px; color:var(--text-muted);">PUBG: ${esc(r.pubg_id || '-')}</div></td>
-          <td><strong style="color:#93c5fd;">${esc(r.phone || '-')}</strong></td>
-          <td><strong>${r.amount_lyd} د.ل</strong></td>
-          <td><span class="badge badge-pending">معلق</span></td>
-          <td style="display:flex; gap:5px; flex-wrap:wrap;">
-            <button class="btn btn-primary btn-sm" onclick="decideDeposit('${r.id}', 'approved')">اعتماد</button>
-            <button class="btn btn-secondary btn-sm" onclick="decideDeposit('${r.id}', 'rejected')">رفض</button>
-            <button class="btn btn-secondary btn-sm" onclick="adminReplyToUser('deposit_requests', '${r.id}', '${r.user_id}', 'طلب شحن ${r.amount_lyd} د.ل')">رد</button>
-          </td>
-        </tr>
-      `).join('');
+      const { data: tks } = await supabase.rpc('admin_get_open_tickets');
+      document.getElementById('adminTicketsList').innerHTML = (tks || []).map(t => `
+        <div class="card" style="padding:10px">
+          <div><strong>${esc(t.username)}</strong> | هاتف: ${esc(t.phone || '-')} | ${esc(t.subject)}</div>
+          <div class="muted">${esc(t.message)}</div>
+          <input id="rep-tk-${t.id}" value="${esc(t.admin_reply || '')}" placeholder="اكتب ردك..." style="margin:6px 0" />
+          <button type="button" class="btn btn-sm btn-primary" onclick="replyTicket('${t.id}','${t.user_id}')">إرسال الرد</button>
+        </div>
+      `).join('') || '<div class="muted">لا توجد تذاكر</div>';
     }
-    window.decideDeposit = async function (id, status) {
-      const { error } = await supabase.from('deposit_requests').update({ status }).eq('id', id);
-      if (error) return showMsg('adminStatus', 'خطأ: ' + error.message);
-      showMsg('adminStatus', status === 'approved' ? 'تم اعتماد الطلب وإضافة الرصيد فوراً' : 'تم رفض الطلب', 'success');
-      loadAdminDeposits();
-      refreshBalance();
+
+    window.decideDeposit = async (id, userId, amount, status) => {
+      const reply = document.getElementById(`rep-dep-${id}`)?.value.trim() || null;
+      await supabase.from('deposit_requests').update({ status, admin_reply: reply }).eq('id', id);
+      if (status === 'approved') {
+        await supabase.from('wallet_ledger').insert({ user_id: userId, amount, type: 'deposit', note: 'شحن رصيد معتمد' });
+      }
+      if (reply) {
+        await supabase.from('direct_messages').insert({ sender_id: currentUser.id, receiver_id: userId, body: `رد الإدارة على الشحن: ${reply}`, is_system: true });
+      }
+      toast('تم تحديث طلب الشحن');
+      await loadAdminHub();
     };
 
-    async function loadAdminWithdrawals() {
-      const tbody = document.getElementById('adminWithdrawalsBody');
-      const { data } = await supabase.rpc('admin_get_pending_withdrawals');
-      if (!data?.length) { tbody.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted);">لا توجد طلبات سحب معلّقة</td></tr>'; return; }
-      tbody.innerHTML = data.map(w => `
-        <tr>
-          <td><strong>${esc(w.username || '-')}</strong><div style="font-size:11px; color:var(--text-muted);">PUBG: ${esc(w.pubg_id || '-')}</div></td>
-          <td><strong style="color:#93c5fd;">${methodLabel(w.method)}</strong><div style="font-size:12px;">${esc(w.phone || '-')}</div></td>
-          <td><strong style="color:var(--warning);">${w.amount_lyd} د.ل</strong><div style="font-size:11px; color:var(--success);">رصيده: ${w.current_balance} د.ل</div></td>
-          <td><span class="badge badge-pending">معلق</span></td>
-          <td style="display:flex; gap:5px; flex-wrap:wrap;">
-            <button class="btn btn-primary btn-sm" onclick="decideWithdrawal('${w.id}', 'approved')">تم التحويل</button>
-            <button class="btn btn-secondary btn-sm" onclick="decideWithdrawal('${w.id}', 'rejected')">رفض</button>
-            <button class="btn btn-secondary btn-sm" onclick="adminReplyToUser('withdrawal_requests', '${w.id}', '${w.user_id}', 'طلب سحب ${w.amount_lyd} د.ل')">رد</button>
-          </td>
-        </tr>
-      `).join('');
-    }
-    window.decideWithdrawal = async function (id, status) {
+    window.decideWithdrawal = async (id, userId, status) => {
+      const reply = document.getElementById(`rep-wd-${id}`)?.value.trim() || null;
       const { data, error } = await supabase.rpc('admin_decide_withdrawal', { p_id: id, p_status: status });
-      if (error || (data && data.ok === false)) return showMsg('adminStatus', error?.message || data?.error || 'تعذر تنفيذ السحب');
-      showMsg('adminStatus', status === 'approved' ? 'تم اعتماد السحب وخصم الرصيد' : 'تم رفض طلب السحب', 'success');
-      loadAdminWithdrawals();
-      refreshBalance();
+      if (error || !data?.ok) return toast(error?.message || data?.error || 'تعذر التنفيذ', 'err');
+      await supabase.from('withdrawal_requests').update({ admin_reply: reply }).eq('id', id);
+      if (reply) {
+        await supabase.from('direct_messages').insert({ sender_id: currentUser.id, receiver_id: userId, body: `رد الإدارة على السحب: ${reply}`, is_system: true });
+      }
+      toast('تمت معالجة طلب السحب');
+      await loadAdminHub();
     };
 
-    async function loadAdminTickets() {
-      const tbody = document.getElementById('adminTicketsBody');
-      const { data } = await supabase.rpc('admin_get_open_tickets');
-      if (!data?.length) { tbody.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted);">لا توجد تذاكر أو بلاغات</td></tr>'; return; }
-      tbody.innerHTML = data.map(t => `
-        <tr>
-          <td><strong>${esc(t.username || '-')}</strong><div style="font-size:11px; color:var(--text-muted);">PUBG: ${esc(t.pubg_id || '-')}</div></td>
-          <td><strong style="color:#93c5fd;">${esc(t.phone || '-')}</strong></td>
-          <td><strong>${esc(t.subject)}</strong><div style="font-size:12px; color:var(--text-muted);">${esc(t.message)}</div></td>
-          <td><span class="badge ${t.status === 'closed' ? 'badge-open' : 'badge-pending'}">${esc(t.status)}</span></td>
-          <td style="display:flex; gap:5px; flex-wrap:wrap;">
-            <button class="btn btn-primary btn-sm" onclick="adminReplyToUser('support_tickets', '${t.id}', '${t.user_id}', 'تذكرة دعم')">رد</button>
-            ${t.status !== 'closed' ? `<button class="btn btn-secondary btn-sm" onclick="closeAdminTicket('${t.id}')">إغلاق</button>` : ''}
-          </td>
-        </tr>
-      `).join('');
-    }
-    window.closeAdminTicket = async function (id) {
-      await supabase.from('support_tickets').update({ status: 'closed' }).eq('id', id);
-      showMsg('adminStatus', 'تم إغلاق التذكرة بنجاح', 'success');
-      loadAdminTickets();
+    window.replyTicket = async (id, userId) => {
+      const reply = document.getElementById(`rep-tk-${id}`)?.value.trim();
+      if (!reply) return toast('اكتب رداً أولاً', 'err');
+      await supabase.from('support_tickets').update({ admin_reply: reply, status: 'answered' }).eq('id', id);
+      await supabase.from('direct_messages').insert({ sender_id: currentUser.id, receiver_id: userId, body: `رد الدعم الفني: ${reply}`, is_system: true });
+      toast('تم إرسال الرد');
+      await loadAdminHub();
     };
 
-    restoreSession();
+    window.adminAddResult = async () => {
+      const player_or_team = document.getElementById('resPlayerOrTeam').value.trim();
+      const user_id = document.getElementById('resUserId').value.trim() || null;
+      const placement = Number(document.getElementById('resPlacement').value || 1);
+      const kills = Number(document.getElementById('resKills').value || 0);
+      const points = Number(document.getElementById('resPoints').value || 0);
+      const prize_text = document.getElementById('resPrize').value.trim() || null;
+      if (!player_or_team) return toast('أدخل الاسم', 'err');
+      const { error } = await supabase.from('leaderboard_entries').insert({ player_or_team, user_id, placement, kills, points, prize_text });
+      if (error) return toast(error.message, 'err');
+      toast('تمت إضافة النتيجة');
+    };
+
+    bootSession();
   </script>
 </body>
 </html>
