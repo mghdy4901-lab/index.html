@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl">a
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -159,13 +159,13 @@
   <div id="authScreen" class="auth-wrap">
     <div class="card">
       <h2 style="margin-top:0">PUBG <span style="color:var(--accent)">LY</span></h2>
-      <p class="muted">تسجيل الدخول أو إنشاء حساب جديد</p>
+      <p class="muted">تسجيل الدخول أو إنشاء حساب جديد (البريد الإلكتروني إلزامي ومربوط باسم المستخدم)</p>
       <div class="row" style="margin-bottom:12px">
         <button type="button" class="btn btn-primary" id="tabLoginBtn" onclick="switchAuthTab('login')">دخول</button>
         <button type="button" class="btn" id="tabSignupBtn" onclick="switchAuthTab('signup')">حساب جديد</button>
       </div>
       <div id="loginForm">
-        <label class="muted">البريد الإلكتروني أو اسم المستخدم</label>
+        <label class="muted">البريد الإلكتروني أو اسم المستخدم المربوط</label>
         <input id="loginIdentifier" placeholder="email@example.com أو username" style="margin-bottom:10px" />
         <label class="muted">كلمة المرور</label>
         <input id="loginPassword" type="password" placeholder="••••••••" style="margin-bottom:12px" />
@@ -174,8 +174,8 @@
       <div id="signupForm" class="hidden">
         <label class="muted">اسم المستخدم</label>
         <input id="signupUsername" placeholder="player_ly" style="margin-bottom:8px" />
-        <label class="muted">البريد الإلكتروني</label>
-        <input id="signupEmail" type="email" placeholder="you@example.com" style="margin-bottom:8px" />
+        <label class="muted">البريد الإلكتروني (إلزامي)</label>
+        <input id="signupEmail" type="email" required placeholder="you@example.com" style="margin-bottom:8px" />
         <label class="muted">رقم الهاتف</label>
         <input id="signupPhone" placeholder="092xxxxxxx" style="margin-bottom:8px" />
         <label class="muted">PUBG ID</label>
@@ -684,14 +684,16 @@
       try {
         let idVal = document.getElementById('loginIdentifier').value.trim();
         const password = document.getElementById('loginPassword').value;
-        if (!idVal || !password) return toast('أدخل البيانات', 'err');
+        if (!idVal || !password) return toast('أدخل البريد الإلكتروني أو اسم المستخدم وكلمة المرور', 'err');
 
         if (!idVal.includes('@')) {
           const { data: email, error: rpcErr } = await supabase.rpc('get_login_email_by_username', { p_username: idVal });
           if (rpcErr || !email) {
-            return toast('اكتب بريدك الإلكتروني للدخول أو اربط اسم المستخدم من لوحة Supabase', 'err');
+            return toast('اسم المستخدم غير مربوط ببريد إلكتروني، اكتب بريدك الإلكتروني للدخول', 'err');
           }
-          idVal = email;
+          idVal = String(email).trim().toLowerCase();
+        } else {
+          idVal = idVal.toLowerCase();
         }
 
         const { error } = await supabase.auth.signInWithPassword({ email: idVal, password });
@@ -703,18 +705,27 @@
     window.handleSignup = async () => {
       try {
         const username = document.getElementById('signupUsername').value.trim();
-        const email = document.getElementById('signupEmail').value.trim();
+        const email = document.getElementById('signupEmail').value.trim().toLowerCase();
         const phone = document.getElementById('signupPhone').value.trim();
         const pubg_id = document.getElementById('signupPubgId').value.trim();
         const password = document.getElementById('signupPassword').value;
-        if (!username || !email || !password) return toast('أدخل اسم المستخدم والبريد وكلمة المرور', 'err');
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!username || !emailRegex.test(email) || !password) {
+          return toast('يجب إدخال اسم المستخدم وبريد إلكتروني صحيح وكلمة مرور', 'err');
+        }
 
         const { data, error } = await supabase.auth.signUp({ email, password });
         if (error) return toast(error.message, 'err');
         if (data.user) {
-          await supabase.from('users').insert({ auth_id: data.user.id, username, email: email.toLowerCase(), phone, pubg_id });
+          await supabase.from('users').upsert({
+            auth_id: data.user.id,
+            username,
+            email,
+            phone,
+            pubg_id
+          }, { onConflict: 'auth_id' });
         }
-        toast('تم إنشاء الحساب');
+        toast('تم إنشاء الحساب وربط البريد باسم المستخدم');
         await bootSession();
       } catch (e) { toast(e.message, 'err'); }
     };
