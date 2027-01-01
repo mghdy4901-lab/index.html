@@ -86,10 +86,21 @@
     .sidebar-brand span { color: var(--accent); }
     .nav-item {
       padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: 14px;
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between; position: relative;
     }
     .nav-item:hover { background: var(--bg-soft); }
     .nav-item.active { background: rgba(245, 158, 11, .16); color: var(--accent); border: 1px solid rgba(245, 158, 11, .35); }
+    .nav-badges { display: inline-flex; align-items: center; gap: 6px; }
+    .red-dot {
+      width: 9px; height: 9px; border-radius: 999px;
+      background: var(--danger); box-shadow: 0 0 8px rgba(239, 68, 68, .85);
+      display: inline-block;
+    }
+    .count-pill {
+      background: var(--danger); color: #fff; border-radius: 999px;
+      padding: 1px 7px; font-size: 11px; font-weight: 700;
+    }
+
     .main-wrap { flex: 1; margin-right: 250px; padding: 18px; width: calc(100% - 250px); }
     .topbar {
       display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
@@ -184,18 +195,69 @@
         <div>PUBG <span>LY</span></div>
         <button type="button" class="mobile-menu-btn" style="display:inline-flex" onclick="toggleMobileSidebar(false)" aria-label="إغلاق">✕</button>
       </div>
-      <div class="nav-item active" data-page="home" onclick="showPage('home', this)">🏠 الرئيسية</div>
-      <div class="nav-item" data-page="tournaments" onclick="showPage('tournaments', this)">🏆 البطولات</div>
-      <div class="nav-item" data-page="teams" onclick="showPage('teams', this)">🛡️ الفرق</div>
-      <div class="nav-item" data-page="leaderboard" onclick="showPage('leaderboard', this)">📊 الترتيب والنتائج</div>
-      <div class="nav-item" data-page="wallet" onclick="showPage('wallet', this)">💰 المحفظة</div>
+      <div class="nav-item active" data-page="home" onclick="showPage('home', this)">
+        <span>🏠 الرئيسية</span>
+        <span class="nav-badges">
+          <span id="dot-home" class="red-dot hidden"></span>
+          <span id="badge-home" class="count-pill hidden">0</span>
+        </span>
+      </div>
+      <div class="nav-item" data-page="tournaments" onclick="showPage('tournaments', this)">
+        <span>🏆 البطولات</span>
+        <span class="nav-badges">
+          <span id="dot-tournaments" class="red-dot hidden"></span>
+          <span id="badge-tournaments" class="count-pill hidden">0</span>
+        </span>
+      </div>
+      <div class="nav-item" data-page="teams" onclick="showPage('teams', this)">
+        <span>🛡️ الفرق</span>
+        <span class="nav-badges">
+          <span id="dot-teams" class="red-dot hidden"></span>
+          <span id="badge-teams" class="count-pill hidden">0</span>
+        </span>
+      </div>
+      <div class="nav-item" data-page="leaderboard" onclick="showPage('leaderboard', this)">
+        <span>📊 الترتيب والنتائج</span>
+        <span class="nav-badges">
+          <span id="dot-leaderboard" class="red-dot hidden"></span>
+          <span id="badge-leaderboard" class="count-pill hidden">0</span>
+        </span>
+      </div>
+      <div class="nav-item" data-page="wallet" onclick="showPage('wallet', this)">
+        <span>💰 المحفظة</span>
+        <span class="nav-badges">
+          <span id="walletDot" class="red-dot hidden"></span>
+          <span id="walletBadge" class="count-pill hidden">0</span>
+        </span>
+      </div>
       <div class="nav-item" data-page="messages" onclick="showPage('messages', this)">
         <span>💬 الرسائل والأصدقاء</span>
-        <span id="notifBadge" class="badge hidden">0</span>
+        <span class="nav-badges">
+          <span id="msgDot" class="red-dot hidden"></span>
+          <span id="notifBadge" class="count-pill hidden">0</span>
+        </span>
       </div>
-      <div class="nav-item" data-page="profile" onclick="showPage('profile', this)">👤 الملف الشخصي</div>
-      <div class="nav-item" data-page="support" onclick="showPage('support', this)">🎧 الدعم الفني</div>
-      <div class="nav-item hidden" id="navAdmin" data-page="admin" onclick="showPage('admin', this)">⚙️ لوحة الأدمن</div>
+      <div class="nav-item" data-page="profile" onclick="showPage('profile', this)">
+        <span>👤 الملف الشخصي</span>
+        <span class="nav-badges">
+          <span id="dot-profile" class="red-dot hidden"></span>
+          <span id="badge-profile" class="count-pill hidden">0</span>
+        </span>
+      </div>
+      <div class="nav-item" data-page="support" onclick="showPage('support', this)">
+        <span>🎧 الدعم الفني</span>
+        <span class="nav-badges">
+          <span id="dot-support" class="red-dot hidden"></span>
+          <span id="badge-support" class="count-pill hidden">0</span>
+        </span>
+      </div>
+      <div class="nav-item hidden" id="navAdmin" data-page="admin" onclick="showPage('admin', this)">
+        <span>⚙️ لوحة الأدمن</span>
+        <span class="nav-badges">
+          <span id="dot-admin" class="red-dot hidden"></span>
+          <span id="badge-admin" class="count-pill hidden">0</span>
+        </span>
+      </div>
       <div style="margin-top:auto; padding-top:12px">
         <button type="button" class="btn btn-danger" style="width:100%" onclick="handleLogout()">تسجيل الخروج</button>
       </div>
@@ -212,6 +274,7 @@
           </div>
         </div>
         <div class="row">
+          <button type="button" class="btn btn-sm" id="pushToggleBtn" onclick="togglePushPreference()">🔔 إشعارات الجهاز: مفعل</button>
           <button type="button" class="btn btn-sm" onclick="showPage('messages')">🔔 الإشعارات <span id="topNotifCount" class="badge">0</span></button>
           <div class="badge" id="topBalance">0.00 د.ل</div>
         </div>
@@ -424,13 +487,26 @@
     import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
     const SUPABASE_URL = 'https://ntmjmlwkgefmlilvwxeg.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_aB2WzJdb6gUJ4XrGLH0ojw_AkQ1Wg95';
+    const SUPABASE_ANON_KEY = 'sb_publishable_aB2WzJdb6gUJ4XrGLH0ojw_AKQ1Wg95';
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let authUser = null;
     let currentUser = null;
     let activeChatPartnerId = null;
     let realtimeChannels = [];
+    let unreadMessages = 0;
+    let unreadWallet = 0;
+    const navAlerts = {
+      home: 0,
+      tournaments: 0,
+      teams: 0,
+      leaderboard: 0,
+      wallet: 0,
+      messages: 0,
+      profile: 0,
+      support: 0,
+      admin: 0
+    };
 
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 
@@ -441,6 +517,116 @@
       el.textContent = msg;
       box.appendChild(el);
       setTimeout(() => el.remove(), 3500);
+    }
+
+    function getPushPreference() {
+      const saved = localStorage.getItem('pubgly_push_enabled');
+      return saved === null ? true : saved === 'true';
+    }
+
+    function updatePushButtonUI() {
+      const btn = document.getElementById('pushToggleBtn');
+      if (!btn) return;
+      const enabled = getPushPreference();
+      const perm = ('Notification' in window) ? Notification.permission : 'denied';
+      if (perm === 'denied') {
+        btn.textContent = '🔕 إشعارات الجهاز: محظورة';
+      } else if (!enabled) {
+        btn.textContent = '🔕 إشعارات الجهاز: متوقفة';
+      } else if (perm === 'granted') {
+        btn.textContent = '🔔 إشعارات الجهاز: مفعل';
+      } else {
+        btn.textContent = '🔔 تفعيل إشعارات الجهاز';
+      }
+    }
+
+    window.togglePushPreference = async () => {
+      if (!('Notification' in window)) return toast('المتصفح لا يدعم الإشعارات الخارجية', 'err');
+      if (Notification.permission === 'denied') {
+        return toast('الإشعارات محظورة من إعدادات المتصفح/الجهاز. فعّلها من هناك.', 'err');
+      }
+      const next = !getPushPreference();
+      localStorage.setItem('pubgly_push_enabled', String(next));
+      if (next && Notification.permission === 'default') {
+        await Notification.requestPermission();
+      }
+      updatePushButtonUI();
+      toast(next ? 'تم تفعيل إشعارات الجهاز' : 'تم إيقاف إشعارات الجهاز');
+    };
+
+    async function requestNotificationPermissionOnce() {
+      if (!('Notification' in window)) return;
+      const askedKey = `pubgly_notif_asked_${currentUser?.id || 'guest'}`;
+      const alreadyAsked = localStorage.getItem(askedKey) === '1';
+      if (!alreadyAsked && Notification.permission === 'default' && getPushPreference()) {
+        localStorage.setItem(askedKey, '1');
+        try {
+          await Notification.requestPermission();
+        } catch (_) {}
+      }
+      updatePushButtonUI();
+    }
+
+    function notifyDual(title, body, targetPage = 'messages') {
+      toast(`${title}: ${body}`);
+      if (!('Notification' in window)) return;
+      if (!getPushPreference()) return;
+      if (Notification.permission !== 'granted') return;
+      try {
+        const n = new Notification(title, { body, tag: `pubgly-${targetPage}-${Date.now()}` });
+        n.onclick = () => {
+          window.focus();
+          showPage(targetPage);
+          n.close();
+        };
+      } catch (_) {}
+    }
+
+    function renderBadges() {
+      navAlerts.wallet = unreadWallet;
+      navAlerts.messages = unreadMessages;
+
+      const msgBadge = document.getElementById('notifBadge');
+      const msgDot = document.getElementById('msgDot');
+      const topNotif = document.getElementById('topNotifCount');
+      msgBadge.textContent = String(unreadMessages);
+      msgBadge.classList.toggle('hidden', unreadMessages <= 0);
+      msgDot.classList.toggle('hidden', unreadMessages <= 0);
+
+      const walletBadge = document.getElementById('walletBadge');
+      const walletDot = document.getElementById('walletDot');
+      walletBadge.textContent = String(unreadWallet);
+      walletBadge.classList.toggle('hidden', unreadWallet <= 0);
+      walletDot.classList.toggle('hidden', unreadWallet <= 0);
+
+      const allPages = ['home', 'tournaments', 'teams', 'leaderboard', 'profile', 'support', 'admin'];
+      for (const p of allPages) {
+        const cnt = Number(navAlerts[p] || 0);
+        const dotEl = document.getElementById(`dot-${p}`);
+        const badgeEl = document.getElementById(`badge-${p}`);
+        if (dotEl) dotEl.classList.toggle('hidden', cnt <= 0);
+        if (badgeEl) {
+          badgeEl.textContent = String(cnt);
+          badgeEl.classList.toggle('hidden', cnt <= 0);
+        }
+      }
+
+      const totalAll = Object.values(navAlerts).reduce((s, n) => s + Number(n || 0), 0);
+      topNotif.textContent = String(totalAll);
+    }
+
+    function pushNavAlert(pageId, title, body, count = 1) {
+      if (!navAlerts.hasOwnProperty(pageId)) return;
+      const isCurrent = document.getElementById(`page-${pageId}`)?.classList.contains('active');
+      if (pageId === 'wallet') {
+        unreadWallet = isCurrent ? 0 : unreadWallet + count;
+      } else if (pageId === 'messages') {
+        unreadMessages = isCurrent ? 0 : unreadMessages + count;
+      } else if (!isCurrent) {
+        navAlerts[pageId] = Number(navAlerts[pageId] || 0) + count;
+      }
+      renderBadges();
+      notifyDual(title, body, pageId);
     }
 
     window.closeModal = () => document.getElementById('modalBackdrop').classList.add('hidden');
@@ -464,12 +650,24 @@
       document.getElementById(`page-${pageId}`)?.classList.add('active');
       document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === pageId || n === navEl));
 
+      if (navAlerts.hasOwnProperty(pageId)) {
+        navAlerts[pageId] = 0;
+      }
+      if (pageId === 'wallet') {
+        unreadWallet = 0;
+        await refreshBalance();
+        await loadLedger();
+      }
+      if (pageId === 'messages') {
+        unreadMessages = 0;
+        await loadFriendsAndRequests();
+        await loadConversations();
+      }
+      renderBadges();
       if (pageId === 'home') await loadHome();
       if (pageId === 'tournaments') await loadTournaments();
       if (pageId === 'teams') await loadTeams();
       if (pageId === 'leaderboard') await loadLeaderboard();
-      if (pageId === 'wallet') { await refreshBalance(); await loadLedger(); }
-      if (pageId === 'messages') { await loadFriendsAndRequests(); await loadConversations(); }
       if (pageId === 'profile') { renderProfileForm(); await loadMyMatches(); }
       if (pageId === 'support') await loadMyTickets();
       if (pageId === 'admin') await loadAdminHub();
@@ -549,6 +747,7 @@
       await refreshNotifBadge();
       await loadHome();
       setupRealtime();
+      await requestNotificationPermissionOnce();
     }
 
     function renderAvatar(el, user) {
@@ -565,6 +764,7 @@
       document.getElementById('topMeta').textContent = `ID: ${currentUser?.pubg_id || '-'}`;
       renderAvatar(document.getElementById('topAvatar'), currentUser);
       renderAvatar(document.getElementById('profileAvatarBox'), currentUser);
+      updatePushButtonUI();
     }
 
     async function refreshBalance() {
@@ -580,11 +780,8 @@
       const { count } = await supabase.from('friend_requests')
         .select('*', { count: 'exact', head: true })
         .eq('receiver_id', currentUser.id).eq('status', 'pending');
-      const n = count || 0;
-      const badge = document.getElementById('notifBadge');
-      badge.textContent = String(n);
-      badge.classList.toggle('hidden', n === 0);
-      document.getElementById('topNotifCount').textContent = String(n);
+      unreadMessages = Math.max(unreadMessages, count || 0);
+      renderBadges();
     }
 
     function setupRealtime() {
@@ -594,22 +791,81 @@
 
       const ch1 = supabase.channel('rt-wallet').on('postgres_changes', {
         event: 'INSERT', schema: 'public', table: 'wallet_ledger', filter: `user_id=eq.${currentUser.id}`
-      }, async () => { await refreshBalance(); await loadLedger(); toast('تم تحديث رصيدك فوراً'); }).subscribe();
+      }, async (payload) => {
+        await refreshBalance();
+        await loadLedger();
+        const amt = Number(payload.new?.amount || 0);
+        pushNavAlert('wallet', 'تحديث المحفظة', `${amt >= 0 ? '+' : ''}${amt.toFixed(2)} د.ل`);
+      }).subscribe();
 
       const ch2 = supabase.channel('rt-dm').on('postgres_changes', {
         event: 'INSERT', schema: 'public', table: 'direct_messages'
       }, async (payload) => {
-        if (payload.new.receiver_id === currentUser.id || payload.new.sender_id === currentUser.id) {
-          if (activeChatPartnerId) await openConversation(activeChatPartnerId);
-          toast('وصلك إشعار أو رسالة جديدة');
+        if (payload.new.receiver_id === currentUser.id && payload.new.sender_id !== currentUser.id) {
+          if (activeChatPartnerId === payload.new.sender_id) {
+            await openConversation(activeChatPartnerId);
+          }
+          pushNavAlert('messages', payload.new.is_system ? 'رسالة من الإدارة' : 'رسالة جديدة', payload.new.body || 'وصلك إشعار جديد');
         }
       }).subscribe();
 
       const ch3 = supabase.channel('rt-friends').on('postgres_changes', {
         event: '*', schema: 'public', table: 'friend_requests'
-      }, async () => { await refreshNotifBadge(); await loadFriendsAndRequests(); }).subscribe();
+      }, async (payload) => {
+        if (payload.new?.receiver_id === currentUser.id && payload.eventType === 'INSERT') {
+          pushNavAlert('messages', 'طلب صداقة', 'لديك طلب صداقة جديد');
+        }
+        await refreshNotifBadge();
+        await loadFriendsAndRequests();
+      }).subscribe();
 
-      realtimeChannels.push(ch1, ch2, ch3);
+      const ch4 = supabase.channel('rt-tournaments').on('postgres_changes', {
+        event: 'INSERT', schema: 'public', table: 'tournaments'
+      }, async (payload) => {
+        pushNavAlert('tournaments', 'بطولة جديدة', payload.new?.title || 'تم نشر بطولة جديدة');
+        pushNavAlert('home', 'تحديث المنصة', 'بطولة جديدة متاحة الآن');
+      }).subscribe();
+
+      const ch5 = supabase.channel('rt-teams').on('postgres_changes', {
+        event: 'INSERT', schema: 'public', table: 'team_members'
+      }, async (payload) => {
+        if (payload.new?.user_id !== currentUser.id) {
+          pushNavAlert('teams', 'تحديث الفرق', 'انضم لاعب جديد إلى فريق');
+        }
+      }).subscribe();
+
+      const ch6 = supabase.channel('rt-leaderboard').on('postgres_changes', {
+        event: 'INSERT', schema: 'public', table: 'leaderboard_entries'
+      }, async (payload) => {
+        pushNavAlert('leaderboard', 'نتائج جديدة', payload.new?.player_or_team || 'تم تحديث الترتيب');
+        if (payload.new?.user_id === currentUser.id) {
+          pushNavAlert('profile', 'إنجاز جديد', 'تمت إضافة نتيجة جديدة في ملفك');
+        }
+      }).subscribe();
+
+      const ch7 = supabase.channel('rt-tickets').on('postgres_changes', {
+        event: 'UPDATE', schema: 'public', table: 'support_tickets', filter: `user_id=eq.${currentUser.id}`
+      }, async (payload) => {
+        if (payload.new?.admin_reply) {
+          pushNavAlert('support', 'رد الدعم الفني', payload.new.admin_reply);
+        }
+      }).subscribe();
+
+      const ch8 = supabase.channel('rt-admin').on('postgres_changes', {
+        event: 'INSERT', schema: 'public', table: 'deposit_requests'
+      }, async () => {
+        if (currentUser?.role === 'admin') pushNavAlert('admin', 'طلب شحن جديد', 'يوجد طلب شحن بانتظار المراجعة');
+      }).on('postgres_changes', {
+        event: 'INSERT', schema: 'public', table: 'withdrawal_requests'
+      }, async () => {
+        if (currentUser?.role === 'admin') pushNavAlert('admin', 'طلب سحب جديد', 'يوجد طلب سحب بانتظار المراجعة');
+      }).on('postgres_changes', {
+        event: 'INSERT', schema: 'public', table: 'support_tickets'
+      }, async () => {
+        if (currentUser?.role === 'admin') pushNavAlert('admin', 'تذكرة دعم جديدة', 'وصل بلاغ أو تذكرة جديدة');
+      }).subscribe();
+
+      realtimeChannels.push(ch1, ch2, ch3, ch4, ch5, ch6, ch7, ch8);
     }
 
     async function loadHome() {
@@ -1013,25 +1269,31 @@
     }
 
     window.decideDeposit = async (id, userId, amount, status) => {
-      const reply = document.getElementById(`rep-dep-${id}`)?.value.trim() || null;
-      await supabase.from('deposit_requests').update({ status, admin_reply: reply }).eq('id', id);
-      if (status === 'approved') {
-        await supabase.from('wallet_ledger').insert({ user_id: userId, amount, type: 'deposit', note: 'شحن رصيد معتمد' });
-      }
-      if (reply) {
-        await supabase.from('direct_messages').insert({ sender_id: currentUser.id, receiver_id: userId, body: `رد الإدارة على الشحن: ${reply}`, is_system: true });
+      const reply = document.getElementById(`rep-dep-${id}`)?.value.trim() || '';
+      const { data, error } = await supabase.rpc('admin_decide_deposit_with_reply', { p_id: id, p_status: status, p_reply: reply });
+      if (error || !data?.ok) {
+        await supabase.from('deposit_requests').update({ status, admin_reply: reply || null }).eq('id', id);
+        if (status === 'approved') {
+          await supabase.from('wallet_ledger').insert({ user_id: userId, amount, type: 'deposit', note: 'شحن رصيد معتمد' });
+        }
+        if (reply) {
+          await supabase.from('direct_messages').insert({ sender_id: currentUser.id, receiver_id: userId, body: `رد الإدارة على الشحن: ${reply}`, is_system: true });
+        }
       }
       toast('تم تحديث طلب الشحن');
       await loadAdminHub();
     };
 
     window.decideWithdrawal = async (id, userId, status) => {
-      const reply = document.getElementById(`rep-wd-${id}`)?.value.trim() || null;
-      const { data, error } = await supabase.rpc('admin_decide_withdrawal', { p_id: id, p_status: status });
-      if (error || !data?.ok) return toast(error?.message || data?.error || 'تعذر التنفيذ', 'err');
-      await supabase.from('withdrawal_requests').update({ admin_reply: reply }).eq('id', id);
-      if (reply) {
-        await supabase.from('direct_messages').insert({ sender_id: currentUser.id, receiver_id: userId, body: `رد الإدارة على السحب: ${reply}`, is_system: true });
+      const reply = document.getElementById(`rep-wd-${id}`)?.value.trim() || '';
+      const { data, error } = await supabase.rpc('admin_decide_withdrawal_with_reply', { p_id: id, p_status: status, p_reply: reply });
+      if (error || !data?.ok) {
+        const { data: d2, error: e2 } = await supabase.rpc('admin_decide_withdrawal', { p_id: id, p_status: status });
+        if (e2 || !d2?.ok) return toast(e2?.message || d2?.error || 'تعذر التنفيذ', 'err');
+        await supabase.from('withdrawal_requests').update({ admin_reply: reply || null }).eq('id', id);
+        if (reply) {
+          await supabase.from('direct_messages').insert({ sender_id: currentUser.id, receiver_id: userId, body: `رد الإدارة على السحب: ${reply}`, is_system: true });
+        }
       }
       toast('تمت معالجة طلب السحب');
       await loadAdminHub();
@@ -1040,8 +1302,11 @@
     window.replyTicket = async (id, userId) => {
       const reply = document.getElementById(`rep-tk-${id}`)?.value.trim();
       if (!reply) return toast('اكتب رداً أولاً', 'err');
-      await supabase.from('support_tickets').update({ admin_reply: reply, status: 'answered' }).eq('id', id);
-      await supabase.from('direct_messages').insert({ sender_id: currentUser.id, receiver_id: userId, body: `رد الدعم الفني: ${reply}`, is_system: true });
+      const { data, error } = await supabase.rpc('admin_reply_ticket', { p_id: id, p_reply: reply });
+      if (error || !data?.ok) {
+        await supabase.from('support_tickets').update({ admin_reply: reply, status: 'answered' }).eq('id', id);
+        await supabase.from('direct_messages').insert({ sender_id: currentUser.id, receiver_id: userId, body: `رد الدعم الفني: ${reply}`, is_system: true });
+      }
       toast('تم إرسال الرد');
       await loadAdminHub();
     };
